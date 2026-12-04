@@ -2,7 +2,7 @@
 
 Juego HTML5 canvas, vista cenital cartoon, móvil primero. Unidades: metros. Abrir `index.html`.
 Artefacto: slug `37d72d46-befe-4aac-8410-309dd99bee23` · https://claude.ai/artifact/7twDcB8s8R37jTXf2s6zzn
-Última versión publicada: `1796350132-537b` (usar como base_version).
+Última versión publicada: `1796352935-e586` (usar como base_version).
 Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 
 ## SECCIONES (dónde está cada cosa)
@@ -19,7 +19,7 @@ Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 | NPCs: aspectos y comportamientos | js/npcs.js | `const L`, `stepNpc`, `moveTo`, `drawNpc`, `buildPeople` |
 | Escenas, chunks, interior del Coliseo | js/scenes.js | `snapshot`, `useScene`, `drawChunks`, `colosseumInteriorGround`, `interiorHit`, `buildColosseumInterior` |
 | Combates: datos, efectos, cámara | js/quest.js | `ST =`, `PAIRS`, `strike`, `appeal`, `ask`, `sweep`, `fightUpdate`, `camFocus` |
-| Espectáculos: menú y unidades | js/quest.js | `organize`, `startShow`, `mkUnit`, `stepUnit`, `knock`, `checkEnd`, `resolve`, `huntEnd`, `dismount`, `carryOut` |
+| Espectáculos: menú y unidades | js/quest.js | `organize`, `startShow`, `mkUnit`, `stepUnit`, `knock`, `checkEnd`, `resolve`, `huntEnd`, `dismount`, `carryOut`, `release` (abrazo del oso) |
 | Dibujo gladiador / fieras | js/quest.js | `drawGladiator`, `head`, `weapon`, `shield`, `leg`, `drawBeast` (npcs.js `drawNpc` lo llama si `n.glad`) |
 | Botones Salir / Ver combate | index.html `#cbar` + game.js `_cb` | `bexit`, `bwatch`, `Q.watch` |
 | Diálogos / toast / objetivo | js/quest.js | `showLine`, `talkSeq`, `toast`, `setObj` |
@@ -55,3 +55,4 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 - 2026-12-04 · Creada skill `.claude/skills/roma` y esta bitácora.
 - 2026-12-04 · Combates más vistosos (drawGladiator + técnicas), árbitro lejos, arena libre al instante, botones Salir/Ver combate, Coliseo opcional (sin misión).
 - 2026-12-04 · Gladiadores con estilo chibi (cabeza grande, cara visible tras la rejilla); nuevos espectáculos: catervarii, equites (desmontan), venatio con fieras que suben del hipogeo. FIGHT ahora es {type,U[]}.
+- 2026-12-04 · Bug: el asiento del palco estaba dentro de un sólido (no podías moverte); ahora (AC.x-2, AC.y+29.5). En grupo, el que se rinde se retira al muro. Más detalle: cámara lenta (F.slow), cansancio, heridas, desarmes, pañuelos (Q.wave); fieras: rugido, zarpazo, abrazo del oso (modes hug/held), lanzas clavadas (noSpear), tambaleo al morir (stagger), rastro de sangre.

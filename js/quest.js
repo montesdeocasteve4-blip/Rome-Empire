@@ -91,7 +91,7 @@ function mkUnit(g, team, x, y, name) {
 function startShow(type, teams, mounted) {
   const c = FC(), nm = shuffle(NAMES); let ni = 0;
   Q.watch = true;
-  goScene(INSIDE, NPC_ED.x + 2.5, NPC_ED.y + 1, 3);   // se mira desde el podio, junto al pulvinar
+  goScene(INSIDE, AC.x - 2, AC.y + 29.5, 3);   // se mira desde el podio, junto al pulvinar
   setTimeout(() => {
     const U = [];
     teams.forEach((tm, ti) => tm.forEach((g, i) => {
@@ -123,18 +123,28 @@ function ftxt(x, y, txt, col) { FX.push({ k: 't', x, y, txt, col, vx: 0, vy: -1.
 function inArena(n) { const dx = (n.x - AC.x) / (ARX - 2), dy = (n.y - AC.y) / (ARY - 2), d = Math.hypot(dx, dy); if (d > 1) { n.x = AC.x + dx / d * (ARX - 2); n.y = AC.y + dy / d * (ARY - 2); } }
 function faceTo(n, dx, dy) { n.face = Math.abs(dx) > Math.abs(dy) * .7 ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0); }
 function stepUnit(f, dt) {
-  const F = FIGHT, n = f.n; if (f.out) { n.mv = 0; return; }
+  const F = FIGHT, n = f.n; if (f.out) { if (f.mode !== 'stagger') n.mv = 0; return; }
+  if (f.mode === 'held') {   // atrapado por el oso
+    const b = f.grab; if (!b || b.out || b.mode !== 'hug') { f.grab = null; setM(f, 'down', 1); return; }
+    n.x = b.n.x + b.dir * 1.15; n.y = b.n.y + .1; f.dir = -b.dir; n.mv = 0; f.hp -= 7 * dt; if (f.hp <= 0) knock(f, b); return;
+  }
+  if (f.noSpear > 0 && (f.noSpear -= dt) <= 0) ftxt(n.x, n.y - 3, 'Nueva lanza', '#fff');
   let o = f.tg;
   if (!o || o.out || Math.random() < dt * .08) { let bd = 1e9; o = null; for (const u of F.U) if (u.team !== f.team && !u.out) { const d = Math.hypot(u.n.x - n.x, u.n.y - n.y); if (d < bd) { bd = d; o = u; } } f.tg = o; }
   if (!o) { n.mv = 0; return; }
   const dx = o.n.x - n.x, dy = o.n.y - n.y, d = Math.hypot(dx, dy) || .01, ux = dx / d, uy = dy / d;
-  const spd = f.mounted ? 6.5 : f.s.spd, rch = f.mounted ? 2.5 : f.s.rch;
+  const spd = f.mounted ? 6.5 : f.s.spd, rch = f.noSpear > 0 ? 1.1 : f.mounted ? 2.5 : f.s.rch;
   if (Math.abs(dx) > .2 && f.mode !== 'lunge') f.dir = dx > 0 ? 1 : -1;
   if (f.netT > 0) f.netT -= dt;
   let vx = 0, vy = 0;
   switch (f.mode) {
     case 'circle': {
       f.st = Math.min(100, f.st + 14 * dt);
+      if (f.disarmed) {   // corre a recoger su arma
+        const wx = f.disarmed.x - n.x, wy = f.disarmed.y - n.y, wdd = Math.hypot(wx, wy);
+        if (wdd < .7) { f.disarmed = null; ftxt(n.x, n.y - 3, 'Recupera el arma', '#fff'); shout(['¡Io!'], 2); } else { vx = wx / wdd * spd * 1.15; vy = wy / wdd * spd * 1.15; f.dir = wx > 0 ? 1 : -1; }
+        break;
+      }
       const want = f.beast ? (f.cd > .6 ? 4 : rch) : rch + (f.mounted ? 1.5 : .7) + (o.beast ? .6 : 0);
       const rad = clamp((d - want) * 1.8, -1, 1), sp = spd * (.45 + .55 * f.st / 100) * (f.netT > 0 ? .3 : 1), orb = f.mounted || f.beast ? .9 : .55;
       if (Math.random() < dt * .5) f.orb *= -1;
@@ -146,7 +156,7 @@ function stepUnit(f, dt) {
       if (o.mode !== 'wind') f.react = false;
       f.cd -= dt;
       if (f.cd <= 0 && f.netT <= 0) {
-        if (f.beast) { if (d < 7) setM(f, 'wind', f.g === 'bull' ? .7 : .45); else f.cd = .3; }
+        if (f.beast) { if (d < 7) { if (Math.random() < .35) { setM(f, 'roar', .9); F.shake = .25; ftxt(n.x, n.y - 2.6, '¡GRRR!', '#ffd27a'); shout(['¡Ohh!', '¡Cave!'], 4); } else setM(f, 'wind', f.g === 'bull' ? .7 : .45); } else f.cd = .3; }
         else if (f.net && d > 2 && d < 5.5 && Math.random() < .5) setM(f, 'throw', .6);
         else if (!f.mounted && f.s.def >= .5 && !o.beast && d < 1.9 && f.st > 30 && Math.random() < .35) setM(f, 'bash', .32);
         else if (f.st > 20 && d < rch + 2.6) { f.heavy = !f.mounted && Math.random() < .25; setM(f, 'wind', f.heavy ? .6 : .3); }
@@ -159,7 +169,7 @@ function stepUnit(f, dt) {
       const ls = f.beast ? (f.g === 'bull' ? 14 : 12) : f.mounted ? 13 : 11;
       if (d > rch * .75) { vx = ux * ls; vy = uy * ls; } else f.mt = Math.min(f.mt, .02);
       if (tick(f, dt)) {
-        strike(f, o, d, ux, uy, rch); if (!FIGHT || F.phase !== 'fight') return;
+        strike(f, o, d, ux, uy, rch); if (!FIGHT || F.phase !== 'fight') return; if (f.mode === 'hug') break;
         f.st -= f.heavy ? 30 : 20; f.heavy = false;
         if (f.combo) { f.combo = false; setM(f, 'wind', .14); } else { setM(f, 'rec', f.beast ? .6 : .4); f.cd = f.beast ? rr(1, 2.2) : rr(.35, 1) * (f.s.spd > 3 ? .8 : 1); }
       }
@@ -167,6 +177,8 @@ function stepUnit(f, dt) {
     }
     case 'rec': vx = -ux * 1.3; vy = -uy * 1.3; if (tick(f, dt)) setM(f, 'circle', 0); break;
     case 'stun': if (tick(f, dt)) setM(f, 'circle', 0); break;
+    case 'roar': if (tick(f, dt)) setM(f, 'wind', .35); break;
+    case 'hug': if (tick(f, dt)) release(f); break;
     case 'dodge': vx = f.dv[0]; vy = f.dv[1]; if (tick(f, dt)) setM(f, 'circle', 0); break;
     case 'down': f.st = Math.min(100, f.st + 20 * dt); if (tick(f, dt)) setM(f, 'circle', 0); break;
     case 'bash':
@@ -203,9 +215,16 @@ function strike(f, o, d, ux, uy, rch) {
     if (o.st < 8) { setM(o, 'stun', .5); shout(['¡Ohh!'], 2); } else if (Math.random() < .25) shout(['¡Scutum!', '¡Habe!'], 2);
     return;
   }
-  const down = o.mode === 'down', crit = Math.random() < .12 + (o.netT > 0 ? .25 : 0) + (down ? .3 : 0) + (f.heavy ? .15 : 0);
+  const down = o.mode === 'down', crit = Math.random() < .12 + (o.mode === 'hug' ? .25 : 0) + (o.netT > 0 ? .25 : 0) + (down ? .3 : 0) + (f.heavy ? .15 : 0);
   const dmg = Math.round(f.s.atk * rr(.75, 1.25) * (f.heavy ? 1.5 : 1) * (down ? 1.3 : 1) * (crit ? 1.6 : 1));
   o.hp -= dmg; f.dealt += dmg; blood(o.n.x, o.n.y, crit ? 7 : 3);
+  (o.wounds = o.wounds || []).push(o.beast ? [rr(-.7, .6), rr(-.2, .2)] : [rr(-.15, .2), rr(-.55, -.1)]);
+  if (f.beast) FX.push({ k: 'c', x: o.n.x, y: o.n.y - 1.1, vx: 0, vy: 0, t: 0, life: .25, dir: f.dir });   // zarpazo
+  if (o.beast && f.g === 'ven' && !(f.noSpear > 0) && Math.random() < .3) { (o.stuck = o.stuck || []).push([rr(-.5, .4), rr(-.35, -.1), rr(-2.6, -1.9)]); f.noSpear = 6; ftxt(f.n.x, f.n.y - 3, 'La lanza queda clavada', '#fff'); }
+  if (o.mode === 'hug' && Math.random() < .4) { release(o); shout(['¡Euge!'], 4); }
+  if (crit && !f.beast && !o.beast && !o.disarmed && Math.random() < .3) { const a = rr(0, 6.28); o.disarmed = { x: o.n.x + Math.cos(a) * rr(2.5, 4), y: o.n.y + Math.sin(a) * rr(1.5, 3) }; ftxt(o.n.x, o.n.y - 3.3, '¡Desarmado!', '#ffe08a'); shout(['¡Ohh!', '¡Iugula!'], 6); }
+  if (crit) F.slow = .3;
+  if (f.g === 'bear' && !o.beast && o.mode !== 'down' && o.hp > 0 && Math.random() < .35) { setM(f, 'hug', 2.4); setM(o, 'held', 9); o.grab = f; o.kx = o.ky = 0; ftxt(o.n.x, o.n.y - 3, '¡Lo atrapa!', '#ffd27a'); shout(['¡Ohh!', '¡Cave!'], 8); F.slow = .4; return knock(o, f); }
   const kb = f.g === 'bull' ? 9 : crit ? 6 : 3.5; o.kx = ux * kb; o.ky = uy * kb;
   if (!o.beast && !down && (crit || f.g === 'bull') && Math.random() < (f.beast ? .6 : .4)) { setM(o, 'down', 1.2); shout(['¡Hoc habet!', '¡Ohh!'], 6); }
   else if (!down) setM(o, 'stun', o.beast ? .25 : crit ? .55 : .3);
@@ -214,14 +233,18 @@ function strike(f, o, d, ux, uy, rch) {
   if (!f.heavy && !f.beast && f.st > 35 && Math.random() < .4) f.combo = true;
   knock(o, f);
 }
+function release(b) { const o = FIGHT && FIGHT.U.find(u => u.grab === b && u.mode === 'held'); setM(b, 'rec', .6); if (o) { o.grab = null; o.kx = b.dir * 8; o.ky = rr(-2, 2); setM(o, 'down', 1.4); dust(o.n.x, o.n.y); } }
 function knock(o, f) {   // ¿queda fuera de combate?
   const F = FIGHT;
-  if (o.beast || F.type === 'hunt') { if (o.hp > 0) return; o.hp = 0; o.out = true; setM(o, 'dead', 0); o.n.mv = 0; blood(o.n.x, o.n.y, 8); DEC.push({ x: o.n.x, y: o.n.y, r: .8, a: .9 }); shout(o.beast ? ['¡Io!', '¡Euge!', '¡Feri!'] : ['¡Ohh!'], 10); return checkEnd(); }
+  if (o.beast) { if (o.hp > 0) return; o.hp = 0; o.out = true; setM(o, 'stagger', 1.4); blood(o.n.x, o.n.y, 8); F.slow = .6; shout(['¡Io!', '¡Euge!', '¡Feri!'], 10); return checkEnd(); }   // la fiera se tambalea y cae
+  if (F.type === 'hunt') { if (o.hp > 0) return; o.hp = 0; o.out = true; o.grab = null; setM(o, 'dead', 0); o.n.mv = 0; blood(o.n.x, o.n.y, 8); DEC.push({ x: o.n.x, y: o.n.y, r: .8, a: .9 }); shout(['¡Ohh!'], 10); carryOut(o, 1200); return checkEnd(); }
   if (o.hp > o.max * .2) return;
   if (F.type === 'duel') return appeal(o, f);
-  o.out = true; o.hp = Math.max(o.hp, 1); setM(o, 'appeal', 0); o.n.mv = 0; shout(['¡Habet!', '¡Hoc habet!'], 5); checkEnd();
+  o.out = true; o.hp = Math.max(o.hp, 1); shout(['¡Habet!', '¡Hoc habet!'], 5); F.slow = .4;
+  const k = F.U.filter(u => u.out && !u.beast).length; o.n.pspd = 2.2; setM(o, 'walk', 0); moveTo(o.n, [[AC.x - 13 + k * 3.2, AC.y + ARY - 3]], () => setM(o, 'appeal', 0), 0);   // se rinde y se retira junto al muro a esperar el veredicto
+  checkEnd();
 }
-function stopAll() { const F = FIGHT; F.phase = 'end'; for (const u of F.U) { u.n.beh = 'stand'; u.n.mv = 0; u.kx = u.ky = 0; if (!u.out) setM(u, 'stop', 0); } }
+function stopAll() { const F = FIGHT; F.phase = 'end'; for (const u of F.U) { if (u.n.beh !== 'path') { u.n.beh = 'stand'; u.n.mv = 0; } u.kx = u.ky = 0; if (!u.out) setM(u, 'stop', 0); } }
 function checkEnd() {
   const F = FIGHT, alive = [0, 1].map(t => F.U.filter(u => u.team === t && !u.out).length);
   if (alive[0] && alive[1]) return;
@@ -238,7 +261,7 @@ function appeal(lo, wi) {   // ad digitum: el caído levanta un dedo
   ask([lo], [wi], `${lo.name} cae y levanta un dedo: pide clemencia.`);
 }
 function ask(los, wins, txt) {
-  const mitte = FIGHT.mitte;
+  const mitte = FIGHT.mitte; if (mitte) Q.wave = 4;   // el público agita pañuelos (mappae) pidiendo clemencia
   shout(mitte ? ['¡Mitte!', '¡Mitte!', '¡Missum!'] : ['¡Iugula!', '¡Iugula!', '¡Habet!'], 14);
   if (SCN !== INSIDE) return setTimeout(() => resolve(los, wins, false), 1500);   // si no estás, el cuestor concede la missio
   setTimeout(() => showLine('Arena', `${txt} El público grita «${mitte ? '¡Mitte!' : '¡Iugula!'}».`, [
@@ -248,6 +271,7 @@ function ask(los, wins, txt) {
 }
 function exitWest(f) { f.n.pspd = 3.2; setM(f, 'walk', 0); moveTo(f.n, [[AC.x - ARX + 1, AC.y], [AC.x - AOX + 6, AC.y]], m => { m.hidden = true; }); }
 function carryOut(f, k = 0) {   // libitinarios: retiran el cuerpo por la Porta Libitinensis (este)
+  if (f.carried) return; f.carried = true;
   setTimeout(() => {
     const n = f.n, g1 = spawn({ ...L.slave(), c: '#3a3a40' }, AC.x + ARX - 1, AC.y - .8, { pspd: 3 }), g2 = spawn({ ...L.slave(), c: '#3a3a40' }, AC.x + ARX - 1, AC.y + .8, { pspd: 3 });
     moveTo(g1, [[n.x + 1, n.y - .5]], null, 1); moveTo(g2, [[n.x + 1, n.y + .6]], () => setTimeout(() => {
@@ -271,7 +295,7 @@ function resolve(los, wins, kill) {
       wi.dir = 1; setM(wi, 'wind', 0);
       setTimeout(() => { setM(wi, 'lunge', 0); setM(lo, 'dead', 0); blood(lo.n.x, lo.n.y, 8); DEC.push({ x: lo.n.x + .3, y: lo.n.y, r: .8, a: .9 }); shout(['¡Habet!'], 10); setTimeout(() => celebrate(wins, true), 450); carryOut(lo, 300); }, 550);
     }, 2);
-  } else { los.forEach((l, i) => setTimeout(() => { setM(l, 'dead', 0); blood(l.n.x, l.n.y, 6); DEC.push({ x: l.n.x, y: l.n.y, r: .7, a: .9 }); carryOut(l, 400); }, 300 + i * 450)); celebrate(wins, true); }
+  } else { los.forEach((l, i) => setTimeout(() => { l.n.beh = 'stand'; setM(l, 'dead', 0); blood(l.n.x, l.n.y, 6); DEC.push({ x: l.n.x, y: l.n.y, r: .7, a: .9 }); carryOut(l, 400); }, 300 + i * 450)); celebrate(wins, true); }
   sweep(8000);
 }
 function huntEnd(wt) {
@@ -295,10 +319,15 @@ function dismount(F) {
   }
 }
 function fightUpdate(dt) {
+  if (FIGHT && FIGHT.slow > 0) { FIGHT.slow -= dt; dt *= .3; }   // cámara lenta en los golpes clave
+  if (Q.wave > 0) Q.wave -= dt;
   for (let i = FX.length - 1; i >= 0; i--) { const p = FX[i]; p.t += dt; if (p.t > p.life) { FX.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'b') p.vy += 9 * dt; }
   for (let i = SH.length - 1; i >= 0; i--) { SH[i].t += dt; if (SH[i].t > SH[i].life) SH.splice(i, 1); }
   for (let i = DEC.length - 1; i >= 0; i--) { const d = DEC[i]; d.a -= dt * .004; if (!FIGHT) for (const h of HAREN) if (Math.abs(h.x - d.x) < 1.6 && Math.abs(h.y - d.y) < 1.2) { d.a -= dt * .35; h.act = 'stir'; } if (d.a <= 0) DEC.splice(i, 1); }
-  for (let i = BEASTS.length - 1; i >= 0; i--) { const b = BEASTS[i]; if (b.sink) { b.rise = Math.min(1, b.rise + dt * .7); if (b.rise >= 1) { b.n.hidden = true; b.sink = false; } } else if (b.rise > 0) b.rise = Math.max(0, b.rise - dt * .7); if (b.n.hidden) BEASTS.splice(i, 1); }
+  for (let i = BEASTS.length - 1; i >= 0; i--) { const b = BEASTS[i];
+    if (b.mode === 'stagger') { b.n.x += b.dir * .5 * dt; b.n.ph += dt * 2; b.n.mv = 1; if ((b.mt -= dt) <= 0) { setM(b, 'dead', 0); b.n.mv = 0; dust(b.n.x, b.n.y); dust(b.n.x + 1, b.n.y); DEC.push({ x: b.n.x, y: b.n.y + .1, r: 1.1, a: .9 }); if (FIGHT) FIGHT.shake = .4; shout(['¡Io!', '¡Euge!'], 8); } }
+    if (!b.out && b.hp < b.max * .5 && b.n.mv && Math.random() < dt * 2) DEC.push({ x: b.n.x + rr(-.3, .3), y: b.n.y + rr(-.1, .2), r: rr(.08, .15), a: .8 });   // rastro de sangre
+ if (b.sink) { b.rise = Math.min(1, b.rise + dt * .7); if (b.rise >= 1) { b.n.hidden = true; b.sink = false; } } else if (b.rise > 0) b.rise = Math.max(0, b.rise - dt * .7); if (b.n.hidden) BEASTS.splice(i, 1); }
   if (Q.after) Q.after.t -= dt;
   if (SCN !== INSIDE && INSIDE.NPCS) for (const n of INSIDE.NPCS) if (n.beh === 'path' || n.beh === 'follow') stepNpc(n, dt);   // fuera del Coliseo lo de dentro sigue
   const F = FIGHT; if (!F) return;
@@ -419,7 +448,9 @@ function drawGladiator(n) {
     case 'appeal': kneel = 1; lean = .18; wa = 1.35; wd = .6; raise = true; break;
     case 'win': win = true; wa = -2.2; wd = -1.7; up = Math.sin(TM * 6) * .03; break;
     case 'dead': dead = true; break;
+    case 'held': lean = -.35 + Math.sin(TM * 12) * .08; up = -.3; wa = -1 + Math.sin(TM * 10) * .4; shx = -.2; stride = .2; break;
   }
+  if (f.st < 35 && (m === 'circle' || m === 'stop')) { lean += .14; up += Math.sin(TM * 9) * .03; wa += .3; }   // cansancio: encorvado y jadeando
   if ((m === 'circle' || m === 'stop') && (g === 'ret' || g === 'hop' || g === 'ven' || f.mounted)) { wa = .55; wd = -.18; }   // armas largas apuntando al rival
   if (f.blk > 0) { shx += .18; up += .1; }
   if (f.mounted) animal(n.x, n.y, 'horse', f.dir, n.ph, n.mv, f.team ? '#5a4030' : '#8a5a32');
@@ -440,6 +471,7 @@ function drawGladiator(n) {
   // torso
   if (g === 'ven' || g === 'eq') { fe(0, -.28, .29, .32, g === 'ven' ? '#a8743a' : o.c || '#c9a24a'); fr(-.29, -.06, .58, .1, LTH); }
   else { fe(0, -.28, .27, .31, sk); fe(.08, -.36, .12, .12, sh(sk, .9)); fr(-.29, -.07, .58, .14, BRZ); fr(-.29, -.07, .58, .035, '#e0b552'); }
+  if (f.wounds) for (const [wx2, wy2] of f.wounds.slice(-7)) limb(wx2, wy2, wx2 + .1, wy2 + .09, '#9a1414', .05);   // heridas
   if (g === 'ret') poly([-.02, -.48, .1, -1.02, .34, -1.0, .22, -.44], MET);   // galerus en el hombro
   const sx = .02, sy = -.48;
   // brazo armado (manica) + arma, por detrás de la cabeza si está en alto
@@ -449,7 +481,7 @@ function drawGladiator(n) {
     limb(sx, sy, wx, wy, g === 'eq' || g === 'ret' || g === 'ven' ? sk : '#e6dfcc', .17);
     if (g !== 'eq' && g !== 'ret' && g !== 'ven') { ctx.setLineDash([.07, .05]); limb(sx, sy, wx, wy, '#b8ae95', .17); ctx.setLineDash([]); }
     if (win) { if (f.palm) { limb(wx, wy, wx + .1, wy - .8, '#3f7a2a', .07); for (let i = 0; i < 5; i++) limb(wx + .06, wy - .25 - i * .12, wx + .3, wy - .36 - i * .12, '#4f9a33', .045); } else weapon(wk, wx, wy, -1.5); }
-    else weapon(wk, wx, wy, wd);
+    else if (!f.disarmed) weapon(f.noSpear > 0 ? 'mur' : wk, wx, wy, wd);
     fc(wx, wy, .09, sk);
   };
   if (wy < sy - .2) armDraw();
@@ -479,6 +511,9 @@ function drawBeast(n) {
   if (m === 'wind') { by = -.62; tilt = g === 'bear' ? -.7 * P : -.08; }   // se agazapa (el oso se alza)
   if (m === 'lunge') { by = g === 'bull' ? -.72 : -1.0; tilt = g === 'bull' ? .12 : -.18; mouth = 1; }
   if (m === 'stun') tilt = -.15;
+  if (m === 'roar') { mouth = 1; tilt = g === 'bear' ? -.55 : -.12; by = -.85; }
+  if (m === 'hug') { tilt = -.8; mouth = 1; }
+  if (m === 'stagger') { tilt = Math.sin(TM * 7) * .12 + .1; by = -.7 + P * .2; }
   if (dead) { ctx.translate(0, -.05); ctx.scale(1, .55); }
   ctx.rotate(tilt);
   // patas
@@ -489,6 +524,8 @@ function drawBeast(n) {
   if (g === 'lion') fc(-1.45, by + .38, .1, '#6a3a18');
   // cuerpo
   fe(0, by, 1.0, g === 'bull' ? .5 : .44, col); fe(.1, by - .14, .7, .2, sh(col, 1.1));
+  if (f.wounds) for (const [wx, wy] of f.wounds.slice(-9)) limb(wx, by + wy - .08, wx + .12, by + wy + .06, '#8a1010', .06);   // heridas
+  if (f.stuck) for (const [sx2, sy2, a] of f.stuck) { limb(sx2, by + sy2, sx2 + Math.cos(a) * 1.1, by + sy2 + Math.sin(a) * 1.1, '#6a4a2a', .06); }   // lanzas clavadas
   // cabeza
   const hx = g === 'bull' ? 1.05 : .98, hy = by - (g === 'bull' ? .05 : .32) + (m === 'lunge' && g === 'bull' ? .2 : 0);
   if (g === 'lion') { fc(hx - .15, hy, .56, '#7a4a1e'); fc(hx - .25, hy - .05, .45, '#8a5524'); }   // melena
@@ -507,6 +544,7 @@ function drawBeast(n) {
 function questGround() {   // trampillas abiertas, sangre y redes en la arena (bajo los personajes)
   if (SCN !== INSIDE) return;
   for (const b of BEASTS) if (b.hatch && (b.rise > 0 || b.sink)) { fr(b.hatch[0] - 1.3, b.hatch[1] - .7, 2.6, 1.2, '#1a120a'); ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = .1; ctx.strokeRect(b.hatch[0] - 1.3, b.hatch[1] - .7, 2.6, 1.2); }
+  if (FIGHT) for (const u of FIGHT.U) if (u.disarmed) { const d = u.disarmed; limb(d.x - .35, d.y, d.x + .35, d.y - .08, MET, .1); limb(d.x - .28, d.y - .12, d.x - .28, d.y + .1, BRZ2, .06); }   // arma caída
   for (const d of DEC) {
     ctx.globalAlpha = Math.min(1, d.a);
     if (d.net) for (let i = -2; i <= 2; i++) { ln(d.x - d.r, d.y + i * d.r / 3, d.x + d.r, d.y + i * d.r / 3, '#6b5a3a', .05); ln(d.x + i * d.r / 3, d.y - d.r * .7, d.x + i * d.r / 3, d.y + d.r * .7, '#6b5a3a', .05); }
@@ -521,10 +559,12 @@ function questDraw() {
   for (const p of FX) {
     ctx.globalAlpha = 1 - p.t / p.life;
     if (p.k === 'b') fc(p.x, p.y, .08, '#a01010'); else if (p.k === 's') fc(p.x, p.y, .06, '#fff2a0');
+    else if (p.k === 'c') { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = .07; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(p.x - p.dir * .2, p.y - .3 + i * .22, .7, -.9, .2); ctx.stroke(); } }
     else if (p.k === 'd') fc(p.x, p.y, p.r * (1 + p.t), 'rgba(200,170,120,.45)');
     else outText(p.txt, p.x, p.y, .6, p.col);
   }
   for (const s of SH) { ctx.globalAlpha = Math.max(0, Math.min(1, (s.life - s.t) * 2, s.t * 6)); outText(s.txt, s.x, s.y - s.t * .6, .75, '#fff'); }
+  if (Q.wave > 0) { ctx.globalAlpha = Math.min(1, Q.wave); for (let i = 0; i < 80; i++) { const th = i * 2.399, k = i % 5, x = AC.x + Math.cos(th) * (ARX + 3 + k * 1.4), y = AC.y + Math.sin(th) * (ARY + 3 + k * 1.2), w = Math.sin(TM * 14 + i) * .25; fr(x + w, y - .9, .35, .25, '#fff'); } }   // mappae
   ctx.globalAlpha = 1;
   const F = FIGHT; if (!F || F.phase === 'enter') return;
   for (const f of F.U) {
