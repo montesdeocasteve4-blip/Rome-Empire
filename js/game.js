@@ -1,19 +1,24 @@
 'use strict';
 // ===== Bucle principal =====
 buildTextures(); buildWorld(); buildPeople();
-// Portal de entrada al Coliseo (lado oeste, donde llega la Vía Sacra)
-const GATE = { x: 521, y: 256, w: 11, h: 13 };
-addP(520, 532, 268.5, 12, () => {
-  const x = 521.5, y0 = 268.5; shadowBox(x, y0 - 3, 9, 3, 9);
-  ctx.fillStyle = '#d2c7a6'; ctx.beginPath(); ctx.rect(x, y0 - 10, 9, 10); ctx.moveTo(x + 2, y0); ctx.lineTo(x + 2, y0 - 5); ctx.arc(x + 4.5, y0 - 5, 2.5, Math.PI, 0); ctx.lineTo(x + 7, y0); ctx.closePath(); ctx.fill('evenodd');
-  ctx.fillStyle = 'rgba(30,20,10,.55)'; ctx.beginPath(); ctx.moveTo(x + 2, y0); ctx.lineTo(x + 2, y0 - 5); ctx.arc(x + 4.5, y0 - 5, 2.5, Math.PI, 0); ctx.lineTo(x + 7, y0); ctx.fill();
-  fr(x - .3, y0 - 10.4, 9.6, .8, '#e3dbc6'); dkText('LII', x + 4.5, y0 - 8.6, .9, '#5b4a34'); outline(x, y0 - 10, 9, 10);
-  dkText('ENTRAR', x + 4.5, y0 + 1.6, .9, 'rgba(255,240,200,.95)');
+// Entrada de honor del Coliseo: en el centro de la fachada sur (eje menor), sin número.
+// Las 76 entradas del público llevaban números romanos; las 4 de los ejes no.
+const COL = { cx: 626, cy: 275, a: 94, b: 65, Hv: 26 }, GATE = { x: COL.cx - 3, y: COL.cy + COL.b - 4, w: 6, h: 10 };
+const toRoman = n => { let r = ''; for (const [v, l] of [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { r += l; n -= v; } return r; };
+addP(COL.cx - 8, COL.cx + 8, COL.cy + COL.b + .8, 14, () => {
+  const { cx, cy, a, b, Hv } = COL, hT = Hv / 3.9, y0 = cy + b;
+  if (K > 10) for (let i = 0; i < 40; i++) { if (i === 19 || i === 20) continue; const phi = Math.PI * (i + .5) / 40; if (Math.sin(phi) < .45) continue; const px = cx - a * Math.cos(phi), py = cy + b * Math.sin(phi) - hT * .9; dkText(toRoman(i < 20 ? 19 + i : 18 + i), px, py, .7, 'rgba(60,45,25,.85)'); }
+  shadowBox(cx - 4.5, y0 - 3, 9, 3, 6);
+  fr(cx - 4.5, y0 - 9, 9, 9, '#e6dcc4'); ctx.fillStyle = 'rgba(30,20,10,.85)'; ctx.beginPath(); ctx.moveTo(cx - 2, y0); ctx.lineTo(cx - 2, y0 - 4.4); ctx.arc(cx, y0 - 4.4, 2, Math.PI, 0); ctx.lineTo(cx + 2, y0); ctx.fill();
+  column(cx - 3.4, y0, 7.6, .9, '#f3eddd'); column(cx + 3.4, y0, 7.6, .9, '#f3eddd');
+  poly([cx - 5, y0 - 9, cx + 5, y0 - 9, cx, y0 - 11.4], '#efe8d6'); outline(cx - 4.5, y0 - 9, 9, 9);
+  fc(cx, y0 - 10, .4, '#d8b24a');
+  dkText('ENTRADA DE HONOR', cx, y0 + 1.7, .8, 'rgba(255,240,200,.98)');
 });
 const WORLD = snapshot('world', { mapRect: [0, 0, W, H] });
 clearAll(); buildColosseumInterior();
 const INSIDE = snapshot('coliseo', { hit: interiorHit, ground: colosseumInteriorGround, bg: '#2a241c', mapRect: [AC.x - AOX - 4, AC.y - AOY - 4, 2 * AOX + 8, 2 * AOY + 8], place: 'Dentro del Anfiteatro Flavio' });
-useScene(WORLD);
+useScene(WORLD); setTimeout(() => setObj(Q.obj), 50);
 
 const cvPlace = $('pname');
 let last = performance.now(), lastZone = '', busy = false;
@@ -32,7 +37,7 @@ function miniBase(s) {
     b.lineJoin = 'round'; for (const r of s.ROADS) { b.strokeStyle = '#4a4a50'; b.lineWidth = Math.max(r.w, 5); b.beginPath(); r.pts.forEach((p, i) => i ? b.lineTo(p[0], p[1]) : b.moveTo(p[0], p[1])); b.stroke(); }
     for (const g of s.GD) if (g.x1 - g.x0 > 40) { b.fillStyle = '#d9cfae'; b.fillRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0); }
     b.fillStyle = '#c0613a'; for (const q of s.SOL) { if (q.t === 0) { if (q.w > 4 || q.h > 4) b.fillRect(q.x, q.y, q.w, q.h); } else { b.beginPath(); b.ellipse(q.cx, q.cy, q.rx, q.ry, 0, 0, TAU); b.fill(); } }
-    b.fillStyle = '#ffd400'; b.fillRect(GATE.x, GATE.y, 6, 12);
+    b.fillStyle = '#ffd400'; b.fillRect(GATE.x - 4, GATE.y, 14, 12);
   } else {
     b.fillStyle = '#2a241c'; b.fillRect(mx, my, mw, mh);
     for (const [t, c] of [[0, '#bfb393'], [3, '#8a6440'], [10, '#d6cba9'], [44, '#ece6d8'], [52.5, '#e3cb92']]) { const [rx, ry] = ring(t); b.fillStyle = c; b.beginPath(); b.ellipse(AC.x, AC.y, rx, ry, 0, 0, TAU); b.fill(); }
@@ -54,18 +59,20 @@ function goScene(s, x, y, face) {
 const zoom = f => { cam.z = clamp(cam.z * f, .5, 5); };
 $('bzi').onclick = () => zoom(1.3); $('bzo').onclick = () => zoom(1 / 1.3);
 addEventListener('wheel', e => { zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12); });
-window.onKey = c => { if (c === 'Equal' || c === 'NumpadAdd') zoom(1.3); if (c === 'Minus' || c === 'NumpadSubtract') zoom(1 / 1.3); };
+window.onKey = c => { if (c === 'KeyE' || c === 'Space' || c === 'Enter') interact(); if (c === 'Equal' || c === 'NumpadAdd') zoom(1.3); if (c === 'Minus' || c === 'NumpadSubtract') zoom(1 / 1.3); };
 
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; TM += dt;
   let ax = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, ay = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
   const run = keys.ShiftLeft || keys.ShiftRight || joy.run, l = Math.hypot(ax, ay);
-  if (l > .1 && !busy) { if (l > 1) { ax /= l; ay /= l; } const sp = run ? 18 : 10.2, mx = ax * sp * dt, my = ay * sp * dt;
+  if (l > .1 && !busy && !D.open) { if (l > 1) { ax /= l; ay /= l; } const sp = run ? 18 : 10.2, mx = ax * sp * dt, my = ay * sp * dt;
     if (!hit(player.x + mx, player.y, .45)) player.x += mx; if (!hit(player.x, player.y + my, .45)) player.y += my;
     player.face = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 1 : 2) : (ay < 0 ? 3 : 0); player.mv = 1; player.ph += dt * (run ? 1.9 : 1.2); } else player.mv = 0;
   // puertas entre escenas
-  if (SCN === WORLD && player.x > GATE.x && player.x < GATE.x + GATE.w && player.y > GATE.y && player.y < GATE.y + GATE.h && ax > .3) goScene(INSIDE, AC.x - AOX + 6, AC.y, 2);
-  if (SCN === INSIDE && player.x < AC.x - AOX + 2) goScene(WORLD, GATE.x - 3, GATE.y + 8, 1);
+  if (SCN === WORLD && player.x > GATE.x && player.x < GATE.x + GATE.w && player.y > GATE.y && player.y < GATE.y + GATE.h && ay < -.3) { goScene(INSIDE, AC.x, AC.y + AOY - 2, 3); if (Q.step === 0) setObj('Sube por el pasaje hasta el pulvinar y habla con el cuestor', NPC_ED); }
+  if (SCN === INSIDE && player.y > AC.y + AOY + .5) goScene(WORLD, COL.cx, COL.cy + COL.b + 4, 0);
+  fightUpdate(dt);
+  const tk = !D.open && nearestTalker(); const ab = $('act'); if (tk) { if (ab.style.display !== 'block') ab.style.display = 'block'; ab.textContent = 'Hablar'; } else if (ab.style.display !== 'none') ab.style.display = 'none';
   cam.x += (player.x - cam.x) * Math.min(1, dt * 6); cam.y += (player.y - cam.y) * Math.min(1, dt * 6);
   for (const n of NPCS) if (n.beh === 'loop' || (Math.abs(n.x - cam.x) < 110 && Math.abs(n.y - cam.y) < 110)) stepNpc(n, dt);
   K = 8 * cam.z * DPR;
@@ -78,6 +85,7 @@ function frame(now) {
   list.push({ y: player.y, pl: 1 });
   list.sort((a, b) => a.y - b.y);
   for (const e of list) { if (e.pl) { fe(player.x, player.y + .05, .9, .4, 'rgba(255,212,0,.55)'); person(player.x, player.y, player.o, player.ph, player.face, player.mv, null); } else if (e.n) drawNpc(e.n); else e.fn(); }
+  questDraw();
   ctx.globalAlpha = .45; person(player.x, player.y, player.o, player.ph, player.face, player.mv, null); ctx.globalAlpha = 1;
   drawMini();
   const z = SCN.place || placeName(player.x, player.y); if (z !== lastZone) { lastZone = z; cvPlace.textContent = z; }

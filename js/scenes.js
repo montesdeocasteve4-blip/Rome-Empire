@@ -13,6 +13,7 @@ function snapshot(name, extra = {}) {
 }
 function clearAll() { for (const a of [PR, SOL, GD, AREAS, ROADS, NPCS, LIGHTS]) a.length = 0; }
 function useScene(s) {
+  if (SCN) SCN.NPCS = NPCS.slice();
   clearAll(); PR.push(...s.PR); SOL.push(...s.SOL); GD.push(...s.GD); AREAS.push(...s.AREAS); ROADS.push(...s.ROADS); NPCS.push(...s.NPCS); LIGHTS.push(...s.LIGHTS);
   SGRID = s.sgrid; SCN = s;
 }
@@ -63,7 +64,7 @@ function colosseumInteriorGround(vx0, vy0, vx1, vy1) {
     ell(t0, { wall: '#bfb393', wood: '#8a6440', balt: '#e8e0cc', seat: '#d6cba9', podium: '#ece6d8', pwall: '#e3dccb' }[k]);
     if (k === 'seat' || k === 'wood' || k === 'podium') {
       const step = k === 'podium' ? 1.5 : .85;
-      for (let t = t0 + .3; t < t1 - .2; t += step) {
+      for (let t = t0 + .3; t < (k === 'podium' ? t0 + 1.8 : t1 - .2); t += step) {
         const [rx, ry] = ring(t); ctx.strokeStyle = k === 'wood' ? 'rgba(50,30,15,.5)' : 'rgba(120,105,80,.45)'; ctx.lineWidth = .1; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.stroke();
         const [rx2, ry2] = ring(t + step * .5), n = Math.floor(TAU * (rx2 + ry2) / 2 / (k === 'podium' ? 1.4 : .62));
         for (let i = 0; i < n; i++) {
@@ -91,34 +92,41 @@ function colosseumInteriorGround(vx0, vy0, vx1, vy1) {
   // puertas en el eje mayor
   for (const s of [-1, 1]) { const x0 = s < 0 ? cx - AOX - 2 : cx + ARX - 1, w = AOX - ARX + 3; ctx.fillStyle = '#3a3026'; ctx.fillRect(x0, cy - 3.2, w, 6.4); ctx.fillStyle = T.sand; ctx.fillRect(x0 + .3, cy - 2.6, w - .6, 5.2); }
   dkText('PORTA TRIVMPHALIS', cx - AOX + 24, cy - 4, 1.1, 'rgba(255,240,210,.9)'); dkText('PORTA LIBITINENSIS', cx + AOX - 24, cy - 4, 1.1, 'rgba(255,240,210,.9)');
-  // palcos: pulvinar (sur) y el de las vestales y el editor (norte)
-  for (const [py, lbl, c] of [[cy + ring(48)[1] - 1.2, 'PVLVINAR', '#7b2a8a'], [cy - ring(48)[1] + 1.2, 'VESTALES · EDITOR', '#a8261c']]) { ctx.fillStyle = '#efe3c8'; ctx.fillRect(cx - 7, py - 3, 14, 6); ctx.fillStyle = c; ctx.fillRect(cx - 7, py - 3, 14, 1.2); ctx.fillRect(cx - 7, py + 1.8, 14, 1.2); for (let i = 0; i < 5; i++) { ctx.fillStyle = '#d8b24a'; ctx.beginPath(); ctx.arc(cx - 5 + i * 2.5, py, .35, 0, TAU); ctx.fill(); } dkText(lbl, cx, py + (py > cy ? 5 : -3.6), .9, 'rgba(255,240,210,.9)'); }
+  // pasaje de honor (sur), salas junto a las puertas del eje mayor
+  const py1 = cy + ring(46)[1];
+  ctx.fillStyle = '#3a3026'; ctx.fillRect(cx - 2.9, py1, 5.8, AOY - ring(46)[1] + 3); ctx.fillStyle = T.paving; ctx.fillRect(cx - 2.2, py1, 4.4, AOY - ring(46)[1] + 3);
+  dkText('ENTRADA DE HONOR', cx, cy + AOY - 4, .8, 'rgba(255,240,210,.95)');
+  const room = (x0, lbl) => { ctx.fillStyle = '#3a3026'; ctx.fillRect(x0 - .8, cy - 7.8, 17.6, 15.6); ctx.fillStyle = T.paving; ctx.fillRect(x0, cy - 7, 16, 14); dkText(lbl, x0 + 8, cy - 5.6, .8, 'rgba(70,50,30,.9)'); };
+  room(cx - AOX + 3, 'ARMAMENTARIVM'); room(cx + AOX - 19, 'SPOLIARIVM');
+  for (let i = 0; i < 5; i++) { const x = cx - AOX + 4 + i * 3; fr(x, cy - 6.9, 2.2, .5, '#6a4524'); ln(x + .4, cy - 6.6, x + .4, cy - 8.3, '#9aa1a9', .1); ln(x + 1.2, cy - 6.6, x + 1.2, cy - 8.3, '#9aa1a9', .1); fc(x + 1.8, cy - 6.5, .4, i % 2 ? '#2f5a9a' : '#a8261c'); }
+  for (let i = 0; i < 3; i++) { const x = cx + AOX - 17 + i * 5; fr(x, cy + 3.5, 3.4, 1.4, '#efe4c8'); fr(x, cy + 3.5, .6, 1.4, '#c9b690'); }
+  for (const s2 of [-1, 1]) { const tx = cx + s2 * (ring(47)[0]); for (let i = 0; i < 4; i++) fr(tx - 1.2 + i * .6, cy - 2.4, .3, 4.8, 'rgba(255,255,255,.35)'); }
+  // palcos: pulvinar (sur, a ambos lados del pasaje) y el de las vestales (norte)
+  for (const [py, lbl, c, split] of [[cy + ring(45)[1], 'PVLVINAR', '#7b2a8a', 1], [cy - ring(45)[1], 'VESTALES', '#a8261c', 0]]) {
+    const parts = split ? [[cx - 8, 5.6], [cx + 2.4, 5.6]] : [[cx - 7, 14]];
+    for (const [bx, bw] of parts) { ctx.fillStyle = '#efe3c8'; ctx.fillRect(bx, py - 1.6, bw, 3.2); ctx.fillStyle = c; ctx.fillRect(bx, py - 1.6, bw, .7); }
+    dkText(lbl, cx, py + (py > cy ? 3.6 : -2.4), .8, 'rgba(255,240,210,.95)');
+  }
   // velarium: cuerdas radiales y lona traslúcida sobre las gradas altas
   for (let i = 0; i < 80; i++) { const a = i / 80 * TAU, [r0x, r0y] = ring(0), [r1x, r1y] = ring(30); ctx.strokeStyle = 'rgba(60,40,20,.35)'; ctx.lineWidth = .08; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0x, cy + Math.sin(a) * r0y); ctx.lineTo(cx + Math.cos(a) * r1x, cy + Math.sin(a) * r1y); ctx.stroke(); }
   // mástiles del velarium en el muro exterior
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, [rx, ry] = ring(1.2); ctx.fillStyle = '#6a4a2a'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, .35, 0, TAU); ctx.fill(); }
 }
+function tOf(x, y) { const dx = x - AC.x, dy = y - AC.y; let lo = 0, hi = 60; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2, [rx, ry] = ring(m); if (dx * dx / (rx * rx) + dy * dy / (ry * ry) < 1) lo = m; else hi = m; } return lo; }
 function interiorHit(x, y, r) {
-  const cx = AC.x, cy = AC.y, dx = (x - cx) / (ARX - r - .3), dy = (y - cy) / (ARY - r - .3);
-  if (dx * dx + dy * dy < 1) return false;
-  if (Math.abs(y - cy) < 2.6 - r * .5 && Math.abs(x - cx) > ARX - 3 && Math.abs(x - cx) < AOX + 1) return false;
+  const cx = AC.x, cy = AC.y, dx = x - cx, dy = y - cy, ax = dx / (ARX - r - .4), ay = dy / (ARY - r - .4);
+  if (ax * ax + ay * ay < 1) return false;
+  if (Math.abs(dy) < 2.4 - r * .5 && Math.abs(dx) < AOX - 3) return false;
+  if (Math.abs(dx) < 2.2 - r * .5 && dy > 0 && dy < AOY + 3) return false;
+  if (x > cx - AOX + 3 + r && x < cx - AOX + 19 - r && Math.abs(dy) < 7 - r * .5) return false;
+  if (x < cx + AOX - 3 - r && x > cx + AOX - 19 + r && Math.abs(dy) < 7 - r * .5) return false;
+  const t = tOf(x, y); if (t > 46.1 && t < 48.2) return false;
   return true;
 }
 function buildColosseumInterior() {
   const cx = AC.x, cy = AC.y;
-  // dos parejas combatiendo, con su árbitro (summa rudis)
-  for (const [dx, dy, a, b] of [[-14, -6, 'mur', 'thr'], [12, 7, 'ret', 'mur']]) {
-    spawn(L.gladiator(a), cx + dx - 2, cy + dy, { face: 2, act: 'swing' }); spawn(L.gladiator(b), cx + dx + 2, cy + dy, { face: 1, act: 'swing' });
-    spawn({ ...L.base(), k: 'tunic', c: '#f1ead6', trim: '#7b2a8a', item: 'staff' }, cx + dx, cy + dy - 3, { face: 0 });
-  }
-  // músicos: tuba, cuerno y órgano hidráulico, junto al muro sur
-  for (let i = 0; i < 3; i++) spawn({ ...L.base(), k: 'tunic', c: '#d9c9a0', item: 'flute' }, cx - 14 + i * 2.2, cy + ARY - 3.5, { face: 3 });
   addP(cx - 18.5, cx - 15.5, cy + ARY - 3, 4, () => { const x = cx - 17.6, y = cy + ARY - 3.2; fr(x - .9, y - 1.4, 1.8, 1.4, '#8a5f33'); for (let i = 0; i < 6; i++) fr(x - .8 + i * .3, y - 3.2 + Math.abs(i - 2.5) * .25, .18, 1.9 - Math.abs(i - 2.5) * .25, '#d8b24a'); });
-  // arenarios rastrillando la arena
   for (let i = 0; i < 3; i++) wander({ ...L.slave(), item: 'broom' }, [cx - 30, cy - 16, 60, 32], { speed: 1.2 });
-  // gladiadores esperando su turno en la Porta Triumphalis
-  for (let i = 0; i < 3; i++) spawn(L.gladiator(rpick(['mur', 'thr', 'ret'])), cx - ARX - 6 - i * 3, cy + (i % 2 ? 1.2 : -1.2), { face: 2 });
-  // el editor en el pulvinar y las vestales en su palco
-  spawn(L.senator(), cx, cy + ring(48)[1] - 1.4, { face: 3, act: 'speak' }); spawn(L.lictor(), cx - 3, cy + ring(48)[1] - 1.2, { face: 3 }); spawn(L.lictor(), cx + 3, cy + ring(48)[1] - 1.2, { face: 3 });
-  for (let i = 0; i < 3; i++) spawn(L.vestal(), cx - 3 + i * 3, cy - ring(48)[1] + 1.6, { face: 0 });
+  for (let i = 0; i < 3; i++) spawn(L.vestal(), cx - 3 + i * 3, cy - ring(45)[1], { face: 0 });
+  buildMunus();
 }

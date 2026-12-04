@@ -20,7 +20,7 @@ const L = {
   priest() { return { ...L.base(), k: 'priest', long: 1, hat: 'veilp' }; },
   lictor() { return { ...L.base(), k: 'toga', c: '#3a3a3a', item: 'fasces' }; },
   vendor(it) { return { ...L.base(), k: 'tunic', c: rpick(TUN), apron: '#efe4c8', act: 'sell', item: it }; },
-  gladiator(g) { return { ...L.base(), k: 'gladiator', c: '#8a5f33', g, ...({ mur: { hat: 'fish', shield: 'rect', sc2: '#2f5a9a', item: 'sword' }, thr: { hat: 'thraex', shield: 'small', item: 'sword' }, ret: { item: 'trident', g: 'ret' } }[g]) }; },
+  gladiator(g) { return { ...L.base(), k: g === 'eq' ? 'tunic' : 'gladiator', c: g === 'eq' ? '#c9a24a' : '#8a5f33', g, ...({ mur: { hat: 'fish', shield: 'rect', sc2: '#2f5a9a', item: 'sword' }, thr: { hat: 'thraex', shield: 'small', item: 'sword' }, ret: { item: 'trident', g: 'ret' }, sec: { hat: 'secutor', shield: 'rect', sc2: '#a8261c', item: 'sword' }, hop: { hat: 'thraex', shield: 'round', sc2: '#c9a24a', item: 'spear' }, eq: { hat: 'brim', shield: 'round', sc2: '#3f6aa0', item: 'spear' } }[g]) }; },
   mason() { return { ...L.base(), k: 'tunic', c: '#c9b690', act: 'hammer', item: 'hammer' }; },
 };
 let _id = 0;
@@ -44,6 +44,9 @@ function stepNpc(n, dt) {
       if (n.tx == null) { for (let k = 0; k < 8; k++) { const px = n.rect[0] + rr(0, n.rect[2]), py = n.rect[1] + rr(0, n.rect[3]); if (!hit(px, py, .5)) { n.tx = px; n.ty = py; break; } } if (n.tx == null) n.wait = 1; }
       if (n.tx != null) { tx = n.tx; ty = n.ty; if (Math.hypot(tx - n.x, ty - n.y) < .6) { n.tx = null; n.wait = rr(1, 5); tx = null; } }
     }
+  } else if (n.beh === 'path') {
+    const p = n.pts[n.i]; tx = p[0]; ty = p[1]; sp = 3.6;
+    if (Math.hypot(tx - n.x, ty - n.y) < .5) { n.i++; tx = null; if (n.i >= n.pts.length) { n.beh = 'stand'; if (n.faceEnd != null) n.face = n.faceEnd; const cb = n.cb; n.cb = null; cb && cb(n); } }
   } else if (n.beh === 'follow') {
     const l = n.leader, ax = l.x + n.dx, ay = l.y + n.dy; const d = Math.hypot(ax - n.x, ay - n.y);
     if (d > .5) { tx = ax; ty = ay; sp = Math.max(n.leader.speed * (1 + d * .25), 1); }
@@ -52,12 +55,14 @@ function stepNpc(n, dt) {
   if (tx != null) {
     const dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy) || 1, mx = dx / d * sp * dt, my = dy / d * sp * dt;
     let moved = false;
-    if (!hit(n.x + mx, n.y, .4)) { n.x += mx; moved = true; } if (!hit(n.x, n.y + my, .4)) { n.y += my; moved = true; }
+    if (n.ghost) { n.x += mx; n.y += my; moved = true; } else { if (!hit(n.x + mx, n.y, .4)) { n.x += mx; moved = true; } if (!hit(n.x, n.y + my, .4)) { n.y += my; moved = true; } }
     if (!moved) { n.blk = (n.blk || 0) + dt; if (n.blk > 1.2) { n.blk = 0; if (n.beh === 'route') { n.i += n.dir; if (n.i < 0 || n.i >= n.pts.length) { n.dir *= -1; n.i += n.dir * 2; n.i = clamp(n.i, 0, n.pts.length - 1); } } else n.tx = null; } } else n.blk = 0;
     n.face = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0); n.mv = 1; n.ph += dt * (sp * .9 + 1);
   } else { n.mv = 0; n.ph += dt * .5; }
 }
+function moveTo(n, pts, cb, faceEnd) { n.beh = 'path'; n.pts = pts; n.i = 0; n.cb = cb; n.ghost = true; n.faceEnd = faceEnd; }
 function drawNpc(n) {
+  if (n.hidden) return;
   if (n.beh === 'loop') { if (n.kind === 'chariot') chariot(n.x, n.y, n.dir2 > 0 ? 1 : -1, n.ph, n.col); else if (n.kind === 'boat') boat(n); return; }
   if (n.kind === 'animal') { animal(n.x, n.y, n.an, n.face === 1 ? -1 : 1, n.ph, n.mv); return; }
   person(n.x, n.y, n.o, n.ph, n.face, n.mv, n.mv ? null : n.act);
