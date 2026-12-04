@@ -2,7 +2,7 @@
 
 Juego HTML5 canvas, vista cenital cartoon, móvil primero. Unidades: metros. Abrir `index.html`.
 Artefacto: slug `37d72d46-befe-4aac-8410-309dd99bee23` · https://claude.ai/artifact/7twDcB8s8R37jTXf2s6zzn
-Última versión publicada: `1796354516-b3b4` (usar como base_version).
+Última versión publicada: `1796355308-68f4` (usar como base_version).
 Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 
 ## SECCIONES (dónde está cada cosa)
