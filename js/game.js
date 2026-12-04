@@ -20,6 +20,7 @@ clearAll(); buildColosseumInterior();
 const INSIDE = snapshot('coliseo', { hit: interiorHit, ground: colosseumInteriorGround, bg: '#2a241c', mapRect: [AC.x - AOX - 4, AC.y - AOY - 4, 2 * AOX + 8, 2 * AOY + 8], place: 'Dentro del Anfiteatro Flavio' });
 useScene(WORLD);
 $('bexit').onclick = e => { e.stopPropagation(); if (SCN === INSIDE) goScene(WORLD, COL.cx, COL.cy + COL.b + 4, 0); };
+$('bsnd').onclick = e => { e.stopPropagation(); $('bsnd').textContent = SFX.toggle() ? '🔊' : '🔇'; };
 $('bwatch').onclick = e => { e.stopPropagation(); Q.watch = true; };
 let _cb = '';
 

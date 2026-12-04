@@ -73,7 +73,7 @@ function organize(who) {
 Object.assign(ST, {
   ven: { hp: 85, atk: 11, def: 0, spd: 3.7, rch: 2.3 },
   lion: { hp: 230, atk: 16, def: 0, spd: 5, rch: 1.7, beast: 'León' },
-  bear: { hp: 290, atk: 19, def: 0, spd: 3.3, rch: 1.6, beast: 'Oso' },
+  bear: { hp: 320, atk: 20, def: 0, spd: 3.2, rch: 2, beast: 'Oso' },
   bull: { hp: 250, atk: 21, def: 0, spd: 4.3, rch: 1.9, beast: 'Toro' },
 });
 GT.ven = 'Venator';
@@ -108,6 +108,7 @@ function startShow(type, teams, mounted) {
     const T0 = U.filter(u => !u.team), T1 = U.filter(u => u.team); T0.forEach((u, i) => { u.tg = T1[i % T1.length]; }); T1.forEach((u, i) => { u.tg = T0[i % T0.length]; });
     NPC_REF.pspd = 4; moveTo(NPC_REF, [[c.x, c.y - (type === 'hunt' ? 14 : 8)]], null, 0);
     HAREN.forEach((h, i) => { h.pspd = 3; moveTo(h, [[AC.x - 30 + i * 30, AC.y - ARY + 3]], null, 0); });
+    SFX.tuba(); SFX.cheer(1);
     toast(type === 'hunt' ? '🦁 ¡Venatio! Suben las fieras' : type === 'group' ? `👥 Catervarii: ${teams[0].length} contra ${teams[1].length}` : mounted ? '🐎 Equites: empiezan a caballo' : `🎺 ${U[0].name} (${GT[U[0].g]}) contra ${U[1].name} (${GT[U[1].g]})`);
   }, 450);
 }
@@ -156,7 +157,7 @@ function stepUnit(f, dt) {
       if (o.mode !== 'wind') f.react = false;
       f.cd -= dt;
       if (f.cd <= 0 && f.netT <= 0) {
-        if (f.beast) { if (d < 7) { if (Math.random() < .35) { setM(f, 'roar', .9); F.shake = .25; ftxt(n.x, n.y - 2.6, '¡GRRR!', '#ffd27a'); shout(['¡Ohh!', '¡Cave!'], 4); } else setM(f, 'wind', f.g === 'bull' ? .7 : .45); } else f.cd = .3; }
+        if (f.beast) { if (d < 7) { if (Math.random() < .35) { setM(f, 'roar', .9); SFX.roar(f.g !== 'lion'); F.shake = .25; ftxt(n.x, n.y - 2.6, '¡GRRR!', '#ffd27a'); shout(['¡Ohh!', '¡Cave!'], 4); } else setM(f, 'wind', f.g === 'bull' ? .7 : .45); } else f.cd = .3; }
         else if (f.net && d > 2 && d < 5.5 && Math.random() < .5) setM(f, 'throw', .6);
         else if (!f.mounted && f.s.def >= .5 && !o.beast && d < 1.9 && f.st > 30 && Math.random() < .35) setM(f, 'bash', .32);
         else if (f.st > 20 && d < rch + 2.6) { f.heavy = !f.mounted && Math.random() < .25; setM(f, 'wind', f.heavy ? .6 : .3); }
@@ -191,7 +192,7 @@ function stepUnit(f, dt) {
     case 'throw':
       if (tick(f, dt)) {
         f.net = false; setM(f, 'rec', .4);
-        if (Math.random() < .5 && d < 5.5) { o.netT = 2.4; setM(o, 'stun', .6); ftxt(o.n.x, o.n.y - 2.9, '¡Red!', '#fff'); shout(['¡Retia!', '¡Ure!'], 4); }
+        SFX.whoosh(true); if (Math.random() < .5 && d < 5.5) { o.netT = 2.4; setM(o, 'stun', .6); ftxt(o.n.x, o.n.y - 2.9, '¡Red!', '#fff'); shout(['¡Retia!', '¡Ure!'], 4); }
         else { DEC.push({ x: o.n.x + ux * 1.5, y: o.n.y + uy * 1.5, r: .6, a: .6, net: 1 }); shout(['¡Ohh!'], 3); }
       }
       break;
@@ -205,13 +206,13 @@ function stepUnit(f, dt) {
 }
 function strike(f, o, d, ux, uy, rch) {
   const F = FIGHT, hx = (f.n.x + o.n.x) / 2, hy = (f.n.y + o.n.y) / 2 - 1.2;
-  if (d > rch + .6 || o.mode === 'dodge') { dust(o.n.x, o.n.y); return; }
+  if (d > rch + .6 || o.mode === 'dodge') { dust(o.n.x, o.n.y); SFX.whoosh(f.beast); return; }
   if (o.mode === 'lunge' && !f.beast && !o.beast) {   // choque de armas
-    sparks(hx, hy); setM(o, 'rec', .45); f.kx = -ux * 4; f.ky = -uy * 4; o.kx = ux * 4; o.ky = uy * 4; F.shake = .15; shout(['¡Euge!'], 2); return;
+    sparks(hx, hy); SFX.clang(); setM(o, 'rec', .45); f.kx = -ux * 4; f.ky = -uy * 4; o.kx = ux * 4; o.ky = uy * 4; F.shake = .15; shout(['¡Euge!'], 2); return;
   }
   const canBlock = !o.beast && o.s.def > 0 && ['circle', 'rec', 'wind'].includes(o.mode) && o.netT <= 0;
   if (canBlock && Math.random() < o.s.def * (.35 + .65 * o.st / 100) * (f.heavy || f.beast ? .6 : 1)) {
-    sparks(hx, hy); o.st -= f.heavy || f.beast ? 28 : 14; o.blk = .25; o.kx = ux * (f.beast ? 6 : f.heavy ? 4 : 2); o.ky = uy * (f.beast ? 6 : f.heavy ? 4 : 2);
+    sparks(hx, hy); SFX.block(); if (f.heavy || f.beast) SFX.clang(); o.st -= f.heavy || f.beast ? 28 : 14; o.blk = .25; o.kx = ux * (f.beast ? 6 : f.heavy ? 4 : 2); o.ky = uy * (f.beast ? 6 : f.heavy ? 4 : 2);
     if (o.st < 8) { setM(o, 'stun', .5); shout(['¡Ohh!'], 2); } else if (Math.random() < .25) shout(['¡Scutum!', '¡Habe!'], 2);
     return;
   }
@@ -228,20 +229,20 @@ function strike(f, o, d, ux, uy, rch) {
   const kb = f.g === 'bull' ? 9 : crit ? 6 : 3.5; o.kx = ux * kb; o.ky = uy * kb;
   if (!o.beast && !down && (crit || f.g === 'bull') && Math.random() < (f.beast ? .6 : .4)) { setM(o, 'down', 1.2); shout(['¡Hoc habet!', '¡Ohh!'], 6); }
   else if (!down) setM(o, 'stun', o.beast ? .25 : crit ? .55 : .3);
+  SFX.hit(crit || f.beast); if (f.beast) SFX.whoosh(true); SFX.cheer(crit ? .9 : .35);
   ftxt(o.n.x, o.n.y - 2.9, '-' + dmg, crit ? '#ff5040' : '#ffd0c0'); F.shake = crit ? .3 : .12;
   shout(crit ? ['¡Hoc habet!', '¡Habet!'] : f.beast ? ['¡Ohh!', '¡Cave!'] : ['¡Verbera!', '¡Ure!', '¡' + f.name + '!'], crit ? 6 : 2);
   if (!f.heavy && !f.beast && f.st > 35 && Math.random() < .4) f.combo = true;
   knock(o, f);
 }
 function release(b) { const o = FIGHT && FIGHT.U.find(u => u.grab === b && u.mode === 'held'); setM(b, 'rec', .6); if (o) { o.grab = null; o.kx = b.dir * 8; o.ky = rr(-2, 2); setM(o, 'down', 1.4); dust(o.n.x, o.n.y); } }
-function knock(o, f) {   // ¿queda fuera de combate?
-  const F = FIGHT;
-  if (o.beast) { if (o.hp > 0) return; o.hp = 0; o.out = true; setM(o, 'stagger', 1.4); blood(o.n.x, o.n.y, 8); F.slow = .6; shout(['¡Io!', '¡Euge!', '¡Feri!'], 10); return checkEnd(); }   // la fiera se tambalea y cae
-  if (F.type === 'hunt') { if (o.hp > 0) return; o.hp = 0; o.out = true; o.grab = null; setM(o, 'dead', 0); o.n.mv = 0; blood(o.n.x, o.n.y, 8); DEC.push({ x: o.n.x, y: o.n.y, r: .8, a: .9 }); shout(['¡Ohh!'], 10); carryOut(o, 1200); return checkEnd(); }
-  if (o.hp > o.max * .2) return;
-  if (F.type === 'duel') return appeal(o, f);
-  o.out = true; o.hp = Math.max(o.hp, 1); shout(['¡Habet!', '¡Hoc habet!'], 5); F.slow = .4;
-  const k = F.U.filter(u => u.out && !u.beast).length; o.n.pspd = 2.2; setM(o, 'walk', 0); moveTo(o.n, [[AC.x - 13 + k * 3.2, AC.y + ARY - 3]], () => setM(o, 'appeal', 0), 0);   // se rinde y se retira junto al muro a esperar el veredicto
+function knock(o, f) {   // sin rendiciones: se lucha hasta caer
+  const F = FIGHT; if (o.hp > 0) return;
+  o.hp = 0; o.out = true; o.grab = null; o.n.mv = 0; F.slow = .6; SFX.fall(); SFX.cheer(1);
+  if (o.beast) { setM(o, 'stagger', 1.4); blood(o.n.x, o.n.y, 8); shout(['¡Io!', '¡Euge!', '¡Feri!'], 10); return checkEnd(); }   // la fiera se tambalea y cae
+  if (o.n.beh === 'path') o.n.beh = 'stand';
+  setM(o, 'dead', 0); blood(o.n.x, o.n.y, 8); DEC.push({ x: o.n.x, y: o.n.y, r: .8, a: .9 }); F.shake = .35;
+  shout(['¡Habet!', '¡Hoc habet!', '¡Ohh!'], 10); carryOut(o, 1500);
   checkEnd();
 }
 function stopAll() { const F = FIGHT; F.phase = 'end'; for (const u of F.U) { if (u.n.beh !== 'path') { u.n.beh = 'stand'; u.n.mv = 0; } u.kx = u.ky = 0; if (!u.out) setM(u, 'stop', 0); } }
@@ -251,23 +252,10 @@ function checkEnd() {
   const wt = alive[0] ? 0 : 1, wins = F.U.filter(u => u.team === wt), los = F.U.filter(u => u.team !== wt);
   stopAll();
   if (F.type === 'hunt') return huntEnd(wt);
-  F.mitte = los.reduce((a, u) => a + u.dealt, 0) >= wins.reduce((a, u) => a + u.dealt, 0) * .45 || Math.random() < .25;
-  ask(los, wins, `Los vencidos levantan el dedo: piden clemencia.`);
-}
-function appeal(lo, wi) {   // ad digitum: el caído levanta un dedo
-  const F = FIGHT; lo.hp = Math.max(lo.hp, 1); lo.out = true; stopAll(); setM(lo, 'appeal', 0);
-  NPC_REF.beh = 'stand'; moveTo(NPC_REF, [[(lo.n.x + wi.n.x) / 2, Math.min(lo.n.y, wi.n.y) - 3]], null, 0);
-  F.mitte = lo.dealt >= wi.dealt * .45 || Math.random() < .25;
-  ask([lo], [wi], `${lo.name} cae y levanta un dedo: pide clemencia.`);
-}
-function ask(los, wins, txt) {
-  const mitte = FIGHT.mitte; if (mitte) Q.wave = 4;   // el público agita pañuelos (mappae) pidiendo clemencia
-  shout(mitte ? ['¡Mitte!', '¡Mitte!', '¡Missum!'] : ['¡Iugula!', '¡Iugula!', '¡Habet!'], 14);
-  if (SCN !== INSIDE) return setTimeout(() => resolve(los, wins, false), 1500);   // si no estás, el cuestor concede la missio
-  setTimeout(() => showLine('Arena', `${txt} El público grita «${mitte ? '¡Mitte!' : '¡Iugula!'}».`, [
-    { t: '👍 Missio — que vivan', f: () => resolve(los, wins, false) },
-    { t: '👎 Iugula — que mueran', f: () => resolve(los, wins, true) },
-  ]), 900);
+  finishShow(F.U, 6); Q.wave = 3; SFX.cheer(1.3);
+  wins.forEach(w => Q.wins[w.name] = (Q.wins[w.name] || 0) + 1);
+  toast(`🌿 Vence${wins.filter(w => !w.out).length > 1 ? 'n' : ''} ${wins.filter(w => !w.out).map(w => w.name).join(' y ')}`); shout(['¡Io!', '¡Euge!'], 12);
+  celebrate(wins, true); sweep(8000);
 }
 function exitWest(f) { f.n.pspd = 3.2; setM(f, 'walk', 0); moveTo(f.n, [[AC.x - ARX + 1, AC.y], [AC.x - AOX + 6, AC.y]], m => { m.hidden = true; }); }
 function carryOut(f, k = 0) {   // libitinarios: retiran el cuerpo por la Porta Libitinensis (este)
@@ -283,24 +271,9 @@ function carryOut(f, k = 0) {   // libitinarios: retiran el cuerpo por la Porta 
 }
 function finishShow(us, t) { FIGHT = null; Q.after = { us: us.map(u => u.n), t }; NPC_REF.pspd = 3; moveTo(NPC_REF, [[AC.x + 3, AC.y + 9]], null, 0); }
 function celebrate(wins, palm) { wins.forEach(w => { if (w.out) return exitWest(w); setM(w, 'win', 0); w.palm = palm; setTimeout(() => exitWest(w), 1800); }); }
-function resolve(los, wins, kill) {
-  const F = FIGHT; finishShow([...los, ...wins], kill ? 7 : 4);
-  shout(kill === !F.mitte ? ['¡Io!', '¡Euge!'] : ['¡Buuu!'], 8);
-  wins.forEach(w => Q.wins[w.name] = (Q.wins[w.name] || 0) + 1);
-  toast(`🌿 Vence${wins.length > 1 ? 'n' : ''} ${wins.filter(w => !w.out).map(w => w.name).join(' y ') || wins[0].name}`);
-  if (!kill) { los.forEach((l, i) => setTimeout(() => exitWest(l), 500 + i * 250)); celebrate(wins, true); return sweep(4000); }
-  if (los.length === 1 && wins.length === 1) {   // golpe final del vencedor
-    const lo = los[0], wi = wins[0]; wi.n.pspd = 2; setM(wi, 'walk', 0);
-    moveTo(wi.n, [[lo.n.x - 1.1, lo.n.y]], () => {
-      wi.dir = 1; setM(wi, 'wind', 0);
-      setTimeout(() => { setM(wi, 'lunge', 0); setM(lo, 'dead', 0); blood(lo.n.x, lo.n.y, 8); DEC.push({ x: lo.n.x + .3, y: lo.n.y, r: .8, a: .9 }); shout(['¡Habet!'], 10); setTimeout(() => celebrate(wins, true), 450); carryOut(lo, 300); }, 550);
-    }, 2);
-  } else { los.forEach((l, i) => setTimeout(() => { l.n.beh = 'stand'; setM(l, 'dead', 0); blood(l.n.x, l.n.y, 6); DEC.push({ x: l.n.x, y: l.n.y, r: .7, a: .9 }); carryOut(l, 400); }, 300 + i * 450)); celebrate(wins, true); }
-  sweep(8000);
-}
 function huntEnd(wt) {
   const F = FIGHT, hunters = F.U.filter(u => !u.beast), beasts = F.U.filter(u => u.beast);
-  finishShow(F.U, 6);
+  finishShow(F.U, 6); SFX.cheer(1.3);
   hunters.filter(u => u.out).forEach((u, i) => carryOut(u, 600 + i * 400));
   if (wt === 0) { toast('🦁 ¡Las fieras han caído!'); shout(['¡Io!', '¡Euge!'], 12); celebrate(hunters, false); beasts.forEach((b, i) => carryOut(b, 1500 + i * 500)); }
   else { toast('Los bestiarios devuelven la fiera al hipogeo'); shout(['¡Ohh!', '¡Buuu!'], 8); beasts.filter(b => !b.out).forEach(b => { setM(b, 'walk', 0); b.n.pspd = 2.5; moveTo(b.n, [b.hatch], () => { b.sink = true; setM(b, 'stop', 0); }); }); beasts.filter(b => b.out).forEach((b, i) => carryOut(b, 1500 + i * 500)); }
@@ -330,6 +303,7 @@ function fightUpdate(dt) {
  if (b.sink) { b.rise = Math.min(1, b.rise + dt * .7); if (b.rise >= 1) { b.n.hidden = true; b.sink = false; } } else if (b.rise > 0) b.rise = Math.max(0, b.rise - dt * .7); if (b.n.hidden) BEASTS.splice(i, 1); }
   if (Q.after) Q.after.t -= dt;
   if (SCN !== INSIDE && INSIDE.NPCS) for (const n of INSIDE.NPCS) if (n.beh === 'path' || n.beh === 'follow') stepNpc(n, dt);   // fuera del Coliseo lo de dentro sigue
+  SFX.crowd(SCN === INSIDE ? (FIGHT ? .09 : .035) : 0);
   const F = FIGHT; if (!F) return;
   F.t += dt; if (F.shake) F.shake = Math.max(0, F.shake - dt);
   for (const x of F.U) if (x.blk > 0) x.blk -= dt;
@@ -347,7 +321,7 @@ function fightUpdate(dt) {
     if (dd > 1.5) { const s = Math.min(dd, 4) * 1.2; r.x += ddx / dd * s * dt; r.y += ddy / dd * s * dt; r.mv = 1; r.ph += dt * 5; faceTo(r, ddx, ddy); } else { r.mv = 0; r.face = 0; }
   }
   F.amb -= dt; if (F.amb <= 0) { F.amb = rr(1, 2.5); shout(F.type === 'hunt' ? ['¡Feri!', '¡Cave!', '¡Io!', '¡Venator!'] : [...F.U.map(u => '¡' + u.name + '!'), '¡Verbera!', '¡Iugula!', '¡Scutarii!', '¡Parmularii!'], 2); }
-  if (F.t > (F.type === 'hunt' ? 120 : 90)) {   // agotamiento
+  if (F.t > (F.type === 'hunt' ? 150 : 150)) {   // agotamiento
     stopAll();
     if (F.type === 'hunt') return huntEnd(1);
     toast('Stantes missi: empate, todos salen de pie'); shout(['¡Io!', '¡Euge!'], 10); finishShow(F.U, 3); celebrate(F.U.map(u => (u.out = false, u)), false); sweep(4000);
@@ -501,6 +475,7 @@ function drawGladiator(n) {
 // ---------- Fieras ----------
 function drawBeast(n) {
   const f = n.glad, g = f.g, m = f.mode, P = f.mt0 ? clamp(1 - f.mt / f.mt0, 0, 1) : 1;
+  if (g === 'bear') return drawBear(n, f, m, P);
   const col = g === 'lion' ? '#c9954a' : g === 'bear' ? '#5a3a22' : '#3a2c24', sz = g === 'bear' ? 1.1 : g === 'bull' ? 1.15 : 1;
   ctx.save(); ctx.translate(n.x, n.y);
   if (f.rise > 0) { ctx.globalAlpha = 1 - f.rise * .8; ctx.translate(0, f.rise * .8); ctx.scale(1, 1 - f.rise * .7); }
@@ -540,6 +515,54 @@ function drawBeast(n) {
   ctx.restore();
 }
 
+// ---------- Oso pardo: grande, con joroba, garras y se alza sobre las patas traseras ----------
+function drawBear(n, f, m, P) {
+  const FUR = '#5b3b22', DK = '#3e2615', LT = '#7a5434', MZ = '#a88560', CL = '#efe6d2';
+  ctx.save(); ctx.translate(n.x, n.y);
+  if (f.rise > 0) { ctx.globalAlpha = 1 - f.rise * .8; ctx.translate(0, f.rise * .8); ctx.scale(1, 1 - f.rise * .7); }
+  fe(0, .05, 1.6, .42, 'rgba(30,25,20,.32)');
+  ctx.scale(f.dir * 1.15, 1.15);
+  const rear = m === 'roar' || m === 'hug' || (m === 'wind' && P > .3), dead = m === 'dead', sw = n.mv ? Math.sin(n.ph * 5) : 0, open = m === 'roar' || m === 'hug' || m === 'lunge';
+  const fur = (x, y, k) => { for (let i = 0; i < k; i++) { const a = i * 2.4, r = (i % 4) * .18; limb(x + Math.cos(a) * r * 1.6, y + Math.sin(a) * r, x + Math.cos(a) * r * 1.6 + .12, y + Math.sin(a) * r + .1, DK, .05); } };
+  const claws = (x, y, a) => { for (let i = -1; i <= 1; i++) limb(x + Math.cos(a + i * .3) * .14, y + Math.sin(a + i * .3) * .14, x + Math.cos(a + i * .3) * .34, y + Math.sin(a + i * .3) * .34, CL, .045); };
+  const headAt = (hx, hy, tilt) => {
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(tilt);
+    fc(-.18, -.34, .14, FUR); fc(.12, -.38, .14, FUR); fc(-.18, -.34, .07, DK); fc(.12, -.38, .07, DK);   // orejas redondas
+    fc(0, 0, .42, FUR); fe(.05, -.1, .3, .2, LT);
+    fe(.42, .08, .28, .2, MZ); fc(.66, .02, .09, '#1a1008');   // hocico y nariz
+    if (dead) { limb(.08, -.12, .2, 0, '#111', .04); limb(.2, -.12, .08, 0, '#111', .04); } else { fc(.18, -.08, .05, '#140c06'); fc(.19, -.095, .016, '#fff'); }
+    if (open) { fe(.42, .28, .22, .12, '#4a0a0a'); for (const t of [.3, .5]) { poly([t, .2, t + .05, .3, t + .1, .2], CL); poly([t, .38, t + .05, .3, t + .1, .38], CL); } }
+    ctx.restore();
+  };
+  if (rear) {   // de pie sobre las patas traseras (~2,7 m)
+    const sway = Math.sin(TM * 3) * .05, hug = m === 'hug';
+    limb(-.25, -.05, -.2, -.85, DK, .38); limb(.2, -.05, .25, -.85, FUR, .38); fe(-.25, -.02, .26, .1, DK); fe(.25, -.02, .26, .1, DK);
+    fe(0 + sway, -1.45, .7, .92, FUR); fe(.15 + sway, -1.35, .4, .65, LT); fur(sway, -1.5, 10);
+    if (f.wounds) for (const [wx, wy] of f.wounds.slice(-9)) limb(wx * .5 + sway, -1.5 + wy * 2, wx * .5 + .12 + sway, -1.38 + wy * 2, '#8a1010', .06);
+    if (f.stuck) for (const [sx2, sy2, a] of f.stuck) limb(sx2 * .5 + sway, -1.5 + sy2 * 2, sx2 * .5 + Math.cos(a) * 1.1 + sway, -1.5 + sy2 * 2 + Math.sin(a) * 1.1, '#6a4a2a', .06);
+    const swipe = Math.sin(TM * 9) * .35;
+    const p1 = hug ? [1.0, -1.7] : [.85 + swipe * .4, -2.45 + swipe], p2 = hug ? [.85, -1.35] : [.6 - swipe * .3, -2.2 - swipe * .5];
+    limb(.25 + sway, -2.0, p1[0], p1[1], FUR, .3); claws(p1[0], p1[1], hug ? 0 : -.6);
+    headAt(.25 + sway, -2.45, -.15);
+    limb(.2 + sway, -1.95, p2[0], p2[1], LT, .28); claws(p2[0], p2[1], hug ? .2 : -.3);
+  } else {
+    const by = dead ? -.45 : m === 'wind' ? -.85 : -.95, st = m === 'stagger' ? Math.sin(TM * 7) * .1 : 0;
+    if (dead) { ctx.scale(1, .7); for (const lx of [-.8, -.45, .55, .9]) { limb(lx, by + .2, lx + .55, by + .65, DK, .3); claws(lx + .6, by + .7, .3); } }
+    else for (const [lx, s2, back] of [[-.8, 1, 1], [-.5, -1, 0], [.55, -1, 1], [.88, 1, 0]]) {   // patas gruesas con garras
+      const fx = lx + s2 * sw * .3 + (m === 'lunge' && lx > 0 ? .4 : 0);
+      limb(lx, by + .15, fx, -.08, back ? DK : FUR, .34); fe(fx + .08, -.04, .2, .09, DK); claws(fx + .14, -.06, 0);
+    }
+    ctx.rotate(st);
+    fe(0, by, 1.2, .62, FUR); fc(.5, by - .38, .45, FUR);   // cuerpo y joroba del hombro
+    fe(-.1, by + .25, .9, .25, DK); fe(.05, by - .25, .8, .22, LT); fur(0, by - .05, 14);
+    limb(-1.15, by - .15, -1.3, by - .05, FUR, .16);   // rabo corto
+    if (f.wounds) for (const [wx, wy] of f.wounds.slice(-9)) limb(wx, by + wy - .08, wx + .12, by + wy + .06, '#8a1010', .06);
+    if (f.stuck) for (const [sx2, sy2, a] of f.stuck) limb(sx2, by + sy2, sx2 + Math.cos(a) * 1.1, by + sy2 + Math.sin(a) * 1.1, '#6a4a2a', .06);
+    headAt(1.3, by - .05 + (m === 'lunge' ? .1 : 0), m === 'lunge' ? .15 : .05);
+  }
+  ctx.restore();
+}
+
 // ---------- Dibujo de efectos y barras ----------
 function questGround() {   // trampillas abiertas, sangre y redes en la arena (bajo los personajes)
   if (SCN !== INSIDE) return;
@@ -568,7 +591,7 @@ function questDraw() {
   ctx.globalAlpha = 1;
   const F = FIGHT; if (!F || F.phase === 'enter') return;
   for (const f of F.U) {
-    if (f.n.hidden || f.out) continue; const x = f.n.x, y = f.n.y - (f.mounted ? 4.3 : f.beast ? 2.8 : 3.3);
+    if (f.n.hidden || f.out) continue; const x = f.n.x, y = f.n.y - (f.mounted ? 4.3 : f.g === 'bear' ? (['roar', 'hug', 'wind'].includes(f.mode) ? 4.4 : 3.3) : f.beast ? 2.8 : 3.3);
     outText(f.name, x, y - .15, .5, f.beast ? '#ffd27a' : f.team ? '#bcd4ff' : '#ffc4b8');
     bar(x, y, 2.2, f.hp / f.max, f.hp / f.max > .5 ? '#5fd35f' : f.hp / f.max > .25 ? '#f0c030' : '#e04030');
     if (!f.beast) fr(x - 1.1, y + .3, 2.2 * clamp(f.st / 100, 0, 1), .08, '#7fc4ff');

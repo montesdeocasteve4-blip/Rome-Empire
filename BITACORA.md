@@ -2,7 +2,7 @@
 
 Juego HTML5 canvas, vista cenital cartoon, móvil primero. Unidades: metros. Abrir `index.html`.
 Artefacto: slug `37d72d46-befe-4aac-8410-309dd99bee23` · https://claude.ai/artifact/7twDcB8s8R37jTXf2s6zzn
-Última versión publicada: `1796352935-e586` (usar como base_version).
+Última versión publicada: `1796353986-3735` (usar como base_version).
 Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 
 ## SECCIONES (dónde está cada cosa)
@@ -20,7 +20,8 @@ Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 | Escenas, chunks, interior del Coliseo | js/scenes.js | `snapshot`, `useScene`, `drawChunks`, `colosseumInteriorGround`, `interiorHit`, `buildColosseumInterior` |
 | Combates: datos, efectos, cámara | js/quest.js | `ST =`, `PAIRS`, `strike`, `appeal`, `ask`, `sweep`, `fightUpdate`, `camFocus` |
 | Espectáculos: menú y unidades | js/quest.js | `organize`, `startShow`, `mkUnit`, `stepUnit`, `knock`, `checkEnd`, `resolve`, `huntEnd`, `dismount`, `carryOut`, `release` (abrazo del oso) |
-| Dibujo gladiador / fieras | js/quest.js | `drawGladiator`, `head`, `weapon`, `shield`, `leg`, `drawBeast` (npcs.js `drawNpc` lo llama si `n.glad`) |
+| Dibujo gladiador / fieras | js/quest.js | `drawGladiator`, `head`, `weapon`, `shield`, `leg`, `drawBeast`, `drawBear` (npcs.js `drawNpc` lo llama si `n.glad`) |
+| Sonido (Web Audio sintetizado) | js/sound.js + botón `#bsnd` | `SFX.clang/block/hit/whoosh/fall/roar/tuba/cheer/crowd` |
 | Botones Salir / Ver combate | index.html `#cbar` + game.js `_cb` | `bexit`, `bwatch`, `Q.watch` |
 | Diálogos / toast / objetivo | js/quest.js | `showLine`, `talkSeq`, `toast`, `setObj` |
 | Bucle principal, entrada/salida de escenas, minimapa | js/game.js | `function frame`, `goScene`, `miniBase`, `camFocus` |
@@ -31,7 +32,7 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 ## MENÚ (edificios y acciones)
 | Edificio | Acciones |
 |---|---|
-| Anfiteatro Flavio (Coliseo) | Opcional. Entrar por la entrada de honor (centro fachada sur). **Lanista** (sala oeste) o **Cuestor** (palco) → **Organizar espectáculo**: duelo 1v1 (5 parejas o azar), catervarii 2v2/3v3, equites a caballo, venatio (león, oso, toro, 2 leones vs 3 cazadores). En el combate: **Missio / Iugula**, **Ver combate** (cámara) y **Salir** del Coliseo cuando quieras (el combate sigue). |
+| Anfiteatro Flavio (Coliseo) | Opcional. Entrar por la entrada de honor (centro fachada sur). **Lanista** (sala oeste) o **Cuestor** (palco) → **Organizar espectáculo**: duelo 1v1 (5 parejas o azar), catervarii 2v2/3v3, equites a caballo, venatio (león, oso, toro, 2 leones vs 3 cazadores). Se lucha hasta caer (sin rendiciones); **Ver combate** (cámara) y **Salir** del Coliseo cuando quieras (el combate sigue). |
 | Foro Romano (Rostra, Curia, basílicas, templos) | Explorar (gente ambiental: oradores, senadores, cambistas, sacrificio en Saturno). |
 | Templo de Vesta / Atrio de las Vestales | Explorar. |
 | Capitolio (Júpiter, Tabulario) | Explorar. |
@@ -47,7 +48,7 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 - Mapa completo con chunks (48 m) y grids espaciales; ~60 fps.
 - Coliseo: interior separado (escena `INSIDE`), entradas realistas (honor sur, Triumphalis oeste, Libitinensis este).
 - Coliseo ya no es misión: sin banner de objetivo ni marcadores "!".
-- Combate: gladiadores dibujados de perfil con su equipo real (casco, manica, grebas, escudo y arma de su tipo), técnicas: golpe normal/fuerte, combos, esquiva (ligeros), golpe de escudo (pesados), choque de armas, derribo, red del retiario. Vida, aguante, bloqueo con escudo, críticos, red del retiario, sangre en la arena, gritos del público, árbitro que sigue la pelea, harenarii que se apartan y luego rastrillan la sangre. Al 20% de vida el caído pide clemencia → el jugador decide. Muerte: libitinarios retiran el cuerpo por el este. Empate a los 90 s. Al decidir, la arena queda libre al instante; la cámara sigue el desenlace unos segundos. Árbitro a ~6,5 m (stantes missi).
+- Combate: gladiadores dibujados de perfil con su equipo real (casco, manica, grebas, escudo y arma de su tipo), técnicas: golpe normal/fuerte, combos, esquiva (ligeros), golpe de escudo (pesados), choque de armas, derribo, red del retiario. Vida, aguante, bloqueo con escudo, críticos, red del retiario, sangre en la arena, gritos del público, árbitro que sigue la pelea, harenarii que se apartan y luego rastrillan la sangre. Sin rendiciones: se lucha hasta 0 de vida; el caído queda en la arena y lo retiran. Muerte: libitinarios retiran el cuerpo por el este. Empate a los 90 s. Al decidir, la arena queda libre al instante; la cámara sigue el desenlace unos segundos. Árbitro a ~6,5 m (stantes missi).
 
 ## REGISTRO
 - 2026-12-04 · Entrada de honor en la fachada sur del Coliseo; interior con salas y puertas reales.
@@ -56,3 +57,4 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 - 2026-12-04 · Combates más vistosos (drawGladiator + técnicas), árbitro lejos, arena libre al instante, botones Salir/Ver combate, Coliseo opcional (sin misión).
 - 2026-12-04 · Gladiadores con estilo chibi (cabeza grande, cara visible tras la rejilla); nuevos espectáculos: catervarii, equites (desmontan), venatio con fieras que suben del hipogeo. FIGHT ahora es {type,U[]}.
 - 2026-12-04 · Bug: el asiento del palco estaba dentro de un sólido (no podías moverte); ahora (AC.x-2, AC.y+29.5). En grupo, el que se rinde se retira al muro. Más detalle: cámara lenta (F.slow), cansancio, heridas, desarmes, pañuelos (Q.wave); fieras: rugido, zarpazo, abrazo del oso (modes hug/held), lanzas clavadas (noSpear), tambaleo al morir (stagger), rastro de sangre.
+- 2026-12-04 · Sonido sintetizado (sound.js, botón 🔊), combates hasta caer (eliminados appeal/ask/resolve), oso rehecho (drawBear: joroba, garras, se alza ~2,7 m).
