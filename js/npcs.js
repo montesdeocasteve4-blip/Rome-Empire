@@ -66,6 +66,7 @@ function drawNpc(n) {
   if (n.hidden) return;
   if (n.beh === 'loop') { if (n.kind === 'chariot') chariot(n.x, n.y, n.dir2 > 0 ? 1 : -1, n.ph, n.col); else if (n.kind === 'boat') boat(n); return; }
   if (n.kind === 'animal') { animal(n.x, n.y, n.an, n.face === 1 ? -1 : 1, n.ph, n.mv); return; }
+  if (n.glad) return drawGladiator(n);
   if (n.lie) { ctx.save(); ctx.translate(n.x, n.y - .3); ctx.rotate(-Math.PI / 2); ctx.translate(-n.x, -n.y); person(n.x, n.y, n.o, 0, 0, 0, null); ctx.restore(); return; }
   person(n.x, n.y, n.o, n.ph, n.face, n.mv, n.mv && n.beh !== 'fight' ? null : n.act);
 }

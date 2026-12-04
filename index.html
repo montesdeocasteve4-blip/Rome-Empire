@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;background:#1b1712;overflow:hidden;font-family:Ge
 #place b{display:block;font-size:16px}#place span{font-size:12px;opacity:.8}
 #tools{position:fixed;right:8px;top:122px;display:flex;gap:6px}#mini{position:fixed;right:8px;top:8px;width:160px;height:107px;border:2px solid #7a5a32;border-radius:10px;box-shadow:0 3px 0 #7a5a32;background:#6a9a47}
 #tools .btn{padding:7px 10px;min-width:40px}
+#cbar{position:fixed;right:8px;top:168px;display:none;flex-direction:column;gap:6px;align-items:flex-end;z-index:4}#cbar .btn{font-size:14px;padding:7px 10px}
 #stick{position:fixed;left:18px;bottom:30px;width:124px;height:124px;border-radius:50%;background:rgba(246,233,204,.3);border:2px solid rgba(246,233,204,.6);z-index:4}
 #knob{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:rgba(246,233,204,.85);border:2px solid #7a5a32}
 #act{position:fixed;right:16px;bottom:140px;display:none;width:96px;height:96px;border-radius:50%;font-size:16px;line-height:1.1;z-index:5;background:#e3c06a}
@@ -47,6 +48,7 @@ kbd{background:#fff7e0;border:1px solid #7a5a32;border-radius:5px;padding:1px 6p
 <div id="stick"><div id="knob"></div></div>
 <button class="btn" id="run">Correr</button>
 <button class="btn" id="act">Hablar</button>
+<div id="cbar"><button class="btn" id="bwatch">👁 Ver combate</button><button class="btn" id="bexit">🚪 Salir</button></div>
 <div id="obj"></div>
 <div id="dlg"><h4 id="dn"></h4><p id="dt"></p><div id="dch"></div><small id="dh">Toca para continuar</small></div>
 <div id="toast"></div>

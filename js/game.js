@@ -18,7 +18,10 @@ addP(COL.cx - 8, COL.cx + 8, COL.cy + COL.b + .8, 14, () => {
 const WORLD = snapshot('world', { mapRect: [0, 0, W, H] });
 clearAll(); buildColosseumInterior();
 const INSIDE = snapshot('coliseo', { hit: interiorHit, ground: colosseumInteriorGround, bg: '#2a241c', mapRect: [AC.x - AOX - 4, AC.y - AOY - 4, 2 * AOX + 8, 2 * AOY + 8], place: 'Dentro del Anfiteatro Flavio' });
-useScene(WORLD); setTimeout(() => setObj(Q.obj), 50);
+useScene(WORLD);
+$('bexit').onclick = e => { e.stopPropagation(); if (SCN === INSIDE) goScene(WORLD, COL.cx, COL.cy + COL.b + 4, 0); };
+$('bwatch').onclick = e => { e.stopPropagation(); Q.watch = true; };
+let _cb = '';
 
 const cvPlace = $('pname');
 let last = performance.now(), lastZone = '', busy = false;
@@ -64,12 +67,14 @@ window.onKey = c => { if (c === 'KeyE' || c === 'Space' || c === 'Enter') intera
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; TM += dt;
   let ax = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, ay = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
+  const cbs = SCN === INSIDE ? (FIGHT && !Q.watch ? 'w' : 'e') : ''; if (cbs !== _cb) { _cb = cbs; $('cbar').style.display = cbs ? 'flex' : 'none'; $('bwatch').style.display = cbs === 'w' ? 'block' : 'none'; }
   const run = keys.ShiftLeft || keys.ShiftRight || joy.run, l = Math.hypot(ax, ay);
+  if (l > .3 && FIGHT) Q.watch = false;
   if (l > .1 && !busy && !D.open) { if (l > 1) { ax /= l; ay /= l; } const sp = run ? 18 : 10.2, mx = ax * sp * dt, my = ay * sp * dt;
     if (!hit(player.x + mx, player.y, .45)) player.x += mx; if (!hit(player.x, player.y + my, .45)) player.y += my;
     player.face = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 1 : 2) : (ay < 0 ? 3 : 0); player.mv = 1; player.ph += dt * (run ? 1.9 : 1.2); } else player.mv = 0;
   // puertas entre escenas
-  if (SCN === WORLD && player.x > GATE.x && player.x < GATE.x + GATE.w && player.y > GATE.y && player.y < GATE.y + GATE.h && ay < -.3) { goScene(INSIDE, AC.x, AC.y + AOY - 2, 3); if (!FIGHT) setObj('Habla con el cuestor (pulvinar) o el lanista (sala oeste)', NPC_ED); }
+  if (SCN === WORLD && player.x > GATE.x && player.x < GATE.x + GATE.w && player.y > GATE.y && player.y < GATE.y + GATE.h && ay < -.3) { goScene(INSIDE, AC.x, AC.y + AOY - 2, 3); toast('Anfiteatro Flavio · Lanista (oeste) o cuestor (palco) para organizar combates');}
   if (SCN === INSIDE && player.y > AC.y + AOY + .5) goScene(WORLD, COL.cx, COL.cy + COL.b + 4, 0);
   fightUpdate(dt);
   const tk = !D.open && nearestTalker(); const ab = $('act'); if (tk) { if (ab.style.display !== 'block') ab.style.display = 'block'; ab.textContent = 'Hablar'; } else if (ab.style.display !== 'none') ab.style.display = 'none';
