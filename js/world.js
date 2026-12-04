@@ -226,10 +226,15 @@ function buildWorld() {
 function placeName(x, y) { for (const z of ZONES) if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) return z.n; return 'Roma'; }
 
 // ===== Colisiones =====
+let SGRID = null; const GC = 48, gkey = (i, j) => i * 1000 + j;
+function gridAdd(g, x0, y0, x1, y1, item) { for (let i = Math.floor(x0 / GC); i <= Math.floor(x1 / GC); i++) for (let j = Math.floor(y0 / GC); j <= Math.floor(y1 / GC); j++) { const k = gkey(i, j); let a = g.get(k); if (!a) g.set(k, a = []); a.push(item); } }
+function buildSolidGrid(sol) { const g = new Map(); for (const s of sol) { if (s.t === 0) gridAdd(g, s.x - 2, s.y - 2, s.x + s.w + 2, s.y + s.h + 2, s); else gridAdd(g, s.cx - s.rx - 2, s.cy - s.ry - 2, s.cx + s.rx + 2, s.cy + s.ry + 2, s); } return g; }
 function hit(x, y, r) {
+  if (SCN && SCN.hit) return SCN.hit(x, y, r);
   if (x < 32 + r || y < r - 10 || x > W - r || y > H - r) return true;
-  for (let i = 0; i < SOL.length; i++) {
-    const s = SOL[i];
+  const L2 = SGRID ? (SGRID.get(gkey(Math.floor(x / GC), Math.floor(y / GC))) || []) : SOL;
+  for (let i = 0; i < L2.length; i++) {
+    const s = L2[i];
     if (s.t === 0) { if (x + r > s.x && x - r < s.x + s.w && y + r * .5 > s.y && y - r * .5 < s.y + s.h) return true; }
     else { const dx = (x - s.cx) / (s.rx + r), dy = (y - s.cy) / (s.ry + r * .5); if (dx * dx + dy * dy < 1) return true; }
   }

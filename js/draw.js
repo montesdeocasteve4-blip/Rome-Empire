@@ -340,7 +340,6 @@ const CROWD = ['#efe8d6', '#efe8d6', '#efe8d6', '#b5472b', '#d9a93a', '#e0d0a0',
 function colosseumGround(o) {
   const cx = o.cx, a = o.a, Hv = o.Hv, b = o.b - Hv / 2, cy = o.cy + Hv / 2; o.cy = cy; o.b = b; o.inA = a - 7; o.inB = b - 7; o.arA = o.arA || 40; o.arB = o.arB || 24;
   addG(cx - a - 4, cy - b - Hv - 4, cx + a + 4, cy + b + 4, () => {
-    fe(cx + 4, cy + b * .2, a + 5, b + 2, 'rgba(35,28,20,.2)');
     fe(cx, cy - Hv, a, b, '#cbbf9d'); fe(cx, cy - Hv, a - 2, b - 2, '#d6cba9');
     const N = 14;
     for (let j = 0; j < N; j++) {

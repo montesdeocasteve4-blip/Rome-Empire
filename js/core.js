@@ -20,7 +20,7 @@ function sh(c, f) {            // oscurece (f<1) o aclara (f>1) un color #rrggbb
   return _sh[k] = `rgb(${r | 0},${g | 0},${b | 0})`;
 }
 
-const cv = $('c'), ctx = cv.getContext('2d');
+const cv = $('c'), CTX0 = cv.getContext('2d'); let ctx = CTX0;
 let VW = innerWidth, VH = innerHeight, DPR = 1, K = 19;
 const cam = { x: 210, y: 250, z: 2.4 };
 function resize() {
@@ -71,7 +71,7 @@ function buildTextures() {
   });
   T.grass = mkTex(256, 16, 3, (g, px, r) => {
     g.fillStyle = '#69994a'; g.fillRect(0, 0, px, px);
-    for (let i = 0; i < 26; i++) { const x = r() * px, y = r() * px, rad = 14 + r() * 34; wrapDraw(px, x, y, rad, (X, Y) => { g.fillStyle = r() < .5 ? 'rgba(46,96,40,.16)' : 'rgba(150,190,80,.14)'; g.beginPath(); g.ellipse(X, Y, rad, rad * .7, r() * 3, 0, TAU); g.fill(); }); }
+    for (let i = 0; i < 26; i++) { const x = r() * px, y = r() * px, rad = 14 + r() * 34, fc2 = r() < .5 ? 'rgba(46,96,40,.16)' : 'rgba(150,190,80,.14)', rot = r() * 3; wrapDraw(px, x, y, rad, (X, Y) => { g.fillStyle = fc2; g.beginPath(); g.ellipse(X, Y, rad, rad * .7, rot, 0, TAU); g.fill(); }); }
     for (let i = 0; i < 700; i++) {
       const x = r() * px, y = r() * px; g.strokeStyle = r() < .5 ? '#55843a' : '#82b05a'; g.lineWidth = 1.3;
       wrapDraw(px, x, y, 8, (X, Y) => { g.beginPath(); g.moveTo(X, Y); g.lineTo(X - 2, Y - 5); g.moveTo(X, Y); g.lineTo(X + 1.5, Y - 6); g.moveTo(X, Y); g.lineTo(X + 4, Y - 4); g.stroke(); });
@@ -80,12 +80,12 @@ function buildTextures() {
   });
   T.dirt = mkTex(256, 16, 4, (g, px, r) => {
     g.fillStyle = '#b79c6c'; g.fillRect(0, 0, px, px);
-    for (let i = 0; i < 30; i++) { const x = r() * px, y = r() * px, rad = 12 + r() * 30; wrapDraw(px, x, y, rad, (X, Y) => { g.fillStyle = r() < .5 ? 'rgba(120,90,50,.13)' : 'rgba(230,200,140,.14)'; g.beginPath(); g.ellipse(X, Y, rad, rad * .7, r() * 3, 0, TAU); g.fill(); }); }
+    for (let i = 0; i < 30; i++) { const x = r() * px, y = r() * px, rad = 12 + r() * 30, fc2 = r() < .5 ? 'rgba(120,90,50,.13)' : 'rgba(230,200,140,.14)', rot = r() * 3; wrapDraw(px, x, y, rad, (X, Y) => { g.fillStyle = fc2; g.beginPath(); g.ellipse(X, Y, rad, rad * .7, rot, 0, TAU); g.fill(); }); }
     for (let i = 0; i < 260; i++) { g.fillStyle = r() < .5 ? '#a38650' : '#cdb582'; g.fillRect(r() * px, r() * px, 2, 2); }
   });
   T.sand = mkTex(256, 16, 5, (g, px, r) => {
     g.fillStyle = '#e3cb92'; g.fillRect(0, 0, px, px);
-    for (let i = 0; i < 24; i++) { const x = r() * px, y = r() * px, rad = 16 + r() * 30; wrapDraw(px, x, y, rad, (X, Y) => { g.fillStyle = r() < .5 ? 'rgba(180,140,80,.12)' : 'rgba(255,240,190,.2)'; g.beginPath(); g.ellipse(X, Y, rad, rad * .6, r() * 3, 0, TAU); g.fill(); }); }
+    for (let i = 0; i < 24; i++) { const x = r() * px, y = r() * px, rad = 16 + r() * 30, fc2 = r() < .5 ? 'rgba(180,140,80,.12)' : 'rgba(255,240,190,.2)', rot = r() * 3; wrapDraw(px, x, y, rad, (X, Y) => { g.fillStyle = fc2; g.beginPath(); g.ellipse(X, Y, rad, rad * .6, rot, 0, TAU); g.fill(); }); }
     for (let i = 0; i < 300; i++) { g.fillStyle = r() < .5 ? '#c9ad72' : '#f3e2b3'; g.fillRect(r() * px, r() * px, 1.6, 1.6); }
   });
   T.marble = mkTex(256, 16, 6, (g, px, r) => {

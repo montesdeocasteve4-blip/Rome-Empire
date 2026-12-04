@@ -1,56 +1,86 @@
 'use strict';
-// ===== Bucle principal: cámara libre para recorrer el mapa =====
+// ===== Bucle principal =====
 buildTextures(); buildWorld(); buildPeople();
+// Portal de entrada al Coliseo (lado oeste, donde llega la Vía Sacra)
+const GATE = { x: 521, y: 256, w: 11, h: 13 };
+addP(520, 532, 268.5, 12, () => {
+  const x = 521.5, y0 = 268.5; shadowBox(x, y0 - 3, 9, 3, 9);
+  ctx.fillStyle = '#d2c7a6'; ctx.beginPath(); ctx.rect(x, y0 - 10, 9, 10); ctx.moveTo(x + 2, y0); ctx.lineTo(x + 2, y0 - 5); ctx.arc(x + 4.5, y0 - 5, 2.5, Math.PI, 0); ctx.lineTo(x + 7, y0); ctx.closePath(); ctx.fill('evenodd');
+  ctx.fillStyle = 'rgba(30,20,10,.55)'; ctx.beginPath(); ctx.moveTo(x + 2, y0); ctx.lineTo(x + 2, y0 - 5); ctx.arc(x + 4.5, y0 - 5, 2.5, Math.PI, 0); ctx.lineTo(x + 7, y0); ctx.fill();
+  fr(x - .3, y0 - 10.4, 9.6, .8, '#e3dbc6'); dkText('LII', x + 4.5, y0 - 8.6, .9, '#5b4a34'); outline(x, y0 - 10, 9, 10);
+  dkText('ENTRAR', x + 4.5, y0 + 1.6, .9, 'rgba(255,240,200,.95)');
+});
+const WORLD = snapshot('world', { mapRect: [0, 0, W, H] });
+clearAll(); buildColosseumInterior();
+const INSIDE = snapshot('coliseo', { hit: interiorHit, ground: colosseumInteriorGround, bg: '#2a241c', mapRect: [AC.x - AOX - 4, AC.y - AOY - 4, 2 * AOX + 8, 2 * AOY + 8], place: 'Dentro del Anfiteatro Flavio' });
+useScene(WORLD);
+
 const cvPlace = $('pname');
-let last = performance.now(), drag = null, lastZone = '';
+let last = performance.now(), lastZone = '', busy = false;
 cam.z = innerHeight < 800 ? 2 : 2.4;
 const player = { x: 214, y: 238, face: 0, ph: 0, mv: 0, o: { ...L.base(), k: 'toga', hat: 'wreath', c: '#f1ead6', trim: '#7b2a8a' } };
 cam.x = player.x; cam.y = player.y;
-// minimapa: se dibuja una vez
-const mini = $('mini'), mctx = mini.getContext('2d'), base = document.createElement('canvas'); base.width = 320; base.height = 214;
-(function () {
-  const b = base.getContext('2d'), sx = 320 / W, sy = 214 / H; b.scale(sx, sy);
-  b.fillStyle = '#6a9a47'; b.fillRect(0, 0, W, H); b.fillStyle = '#4f8fb0'; b.fillRect(0, 0, 28, H);
-  for (const a of AREAS) { b.fillStyle = a.t === 'dirt' ? '#b79c6c' : '#b9b09c'; b.fillRect(a.x, a.y, a.w, a.h); }
-  b.lineJoin = 'round'; for (const r of ROADS) { b.strokeStyle = '#4a4a50'; b.lineWidth = Math.max(r.w, 5); b.beginPath(); r.pts.forEach((p, i) => i ? b.lineTo(p[0], p[1]) : b.moveTo(p[0], p[1])); b.stroke(); }
-  for (const g of GD) if (g.x1 - g.x0 > 40) { b.fillStyle = '#d9cfae'; b.fillRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0); }
-  b.fillStyle = '#c0613a'; for (const s of SOL) { if (s.t === 0) { if (s.w > 4 || s.h > 4) b.fillRect(s.x, s.y, s.w, s.h); } else { b.beginPath(); b.ellipse(s.cx, s.cy, s.rx, s.ry, 0, 0, TAU); b.fill(); } }
-})();
-function drawMini() {
-  mctx.drawImage(base, 0, 0); const sx = 320 / W, sy = 214 / H, hw = VW / (8 * cam.z), hh = VH / (8 * cam.z);
-  mctx.strokeStyle = 'rgba(255,255,255,.9)'; mctx.lineWidth = 1.5; mctx.strokeRect((cam.x - hw / 2) * sx, (cam.y - hh / 2) * sy, hw * sx, hh * sy);
-  mctx.fillStyle = '#ffd400'; mctx.strokeStyle = '#000'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(player.x * sx, player.y * sy, 5, 0, TAU); mctx.fill(); mctx.stroke();
+
+// minimapa por escena (se dibuja una vez)
+const mini = $('mini'), mctx = mini.getContext('2d');
+function miniBase(s) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 214; const b = c.getContext('2d'), [mx, my, mw, mh] = s.mapRect;
+  b.scale(320 / mw, 214 / mh); b.translate(-mx, -my);
+  if (s === WORLD) {
+    b.fillStyle = '#6a9a47'; b.fillRect(0, 0, W, H); b.fillStyle = '#4f8fb0'; b.fillRect(0, 0, 28, H);
+    for (const a of s.AREAS) { b.fillStyle = a.t === 'dirt' ? '#b79c6c' : '#b9b09c'; b.fillRect(a.x, a.y, a.w, a.h); }
+    b.lineJoin = 'round'; for (const r of s.ROADS) { b.strokeStyle = '#4a4a50'; b.lineWidth = Math.max(r.w, 5); b.beginPath(); r.pts.forEach((p, i) => i ? b.lineTo(p[0], p[1]) : b.moveTo(p[0], p[1])); b.stroke(); }
+    for (const g of s.GD) if (g.x1 - g.x0 > 40) { b.fillStyle = '#d9cfae'; b.fillRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0); }
+    b.fillStyle = '#c0613a'; for (const q of s.SOL) { if (q.t === 0) { if (q.w > 4 || q.h > 4) b.fillRect(q.x, q.y, q.w, q.h); } else { b.beginPath(); b.ellipse(q.cx, q.cy, q.rx, q.ry, 0, 0, TAU); b.fill(); } }
+    b.fillStyle = '#ffd400'; b.fillRect(GATE.x, GATE.y, 6, 12);
+  } else {
+    b.fillStyle = '#2a241c'; b.fillRect(mx, my, mw, mh);
+    for (const [t, c] of [[0, '#bfb393'], [3, '#8a6440'], [10, '#d6cba9'], [44, '#ece6d8'], [52.5, '#e3cb92']]) { const [rx, ry] = ring(t); b.fillStyle = c; b.beginPath(); b.ellipse(AC.x, AC.y, rx, ry, 0, 0, TAU); b.fill(); }
+    b.fillStyle = '#3a3026'; b.fillRect(AC.x - AOX, AC.y - 3, AOX - ARX, 6); b.fillRect(AC.x + ARX, AC.y - 3, AOX - ARX, 6);
+  }
+  return c;
 }
-const zoom = f => { cam.z = clamp(cam.z * f, .25, 5); };
+WORLD.mini = miniBase(WORLD); INSIDE.mini = miniBase(INSIDE);
+function drawMini() {
+  const [mx, my, mw, mh] = SCN.mapRect, sx = 320 / mw, sy = 214 / mh, hw = VW / (8 * cam.z), hh = VH / (8 * cam.z);
+  mctx.drawImage(SCN.mini, 0, 0);
+  mctx.strokeStyle = 'rgba(255,255,255,.9)'; mctx.lineWidth = 1.5; mctx.strokeRect((cam.x - hw / 2 - mx) * sx, (cam.y - hh / 2 - my) * sy, hw * sx, hh * sy);
+  mctx.fillStyle = '#ffd400'; mctx.strokeStyle = '#000'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc((player.x - mx) * sx, (player.y - my) * sy, 5, 0, TAU); mctx.fill(); mctx.stroke();
+}
+function goScene(s, x, y, face) {
+  if (busy) return; busy = true; const f = $('fade'); f.style.opacity = 1;
+  setTimeout(() => { useScene(s); player.x = cam.x = x; player.y = cam.y = y; player.face = face; lastZone = ''; f.style.opacity = 0; setTimeout(() => busy = false, 400); }, 350);
+}
+const zoom = f => { cam.z = clamp(cam.z * f, .5, 5); };
 $('bzi').onclick = () => zoom(1.3); $('bzo').onclick = () => zoom(1 / 1.3);
 addEventListener('wheel', e => { zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12); });
-//, e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; cv.setPointerCapture(e.pointerId); });
-//, e => { if (drag) { cam.x = drag.cx - (e.clientX - drag.x) / (8 * cam.z); cam.y = drag.cy - (e.clientY - drag.y) / (8 * cam.z); } });
-
 window.onKey = c => { if (c === 'Equal' || c === 'NumpadAdd') zoom(1.3); if (c === 'Minus' || c === 'NumpadSubtract') zoom(1 / 1.3); };
 
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; TM += dt;
   let ax = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, ay = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
   const run = keys.ShiftLeft || keys.ShiftRight || joy.run, l = Math.hypot(ax, ay);
-  if (l > .1) { if (l > 1) { ax /= l; ay /= l; } const sp = run ? 18 : 10.2, mx = ax * sp * dt, my = ay * sp * dt;
+  if (l > .1 && !busy) { if (l > 1) { ax /= l; ay /= l; } const sp = run ? 18 : 10.2, mx = ax * sp * dt, my = ay * sp * dt;
     if (!hit(player.x + mx, player.y, .45)) player.x += mx; if (!hit(player.x, player.y + my, .45)) player.y += my;
     player.face = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 1 : 2) : (ay < 0 ? 3 : 0); player.mv = 1; player.ph += dt * (run ? 1.9 : 1.2); } else player.mv = 0;
+  // puertas entre escenas
+  if (SCN === WORLD && player.x > GATE.x && player.x < GATE.x + GATE.w && player.y > GATE.y && player.y < GATE.y + GATE.h && ax > .3) goScene(INSIDE, AC.x - AOX + 6, AC.y, 2);
+  if (SCN === INSIDE && player.x < AC.x - AOX + 2) goScene(WORLD, GATE.x - 3, GATE.y + 8, 1);
   cam.x += (player.x - cam.x) * Math.min(1, dt * 6); cam.y += (player.y - cam.y) * Math.min(1, dt * 6);
-  for (const n of NPCS) if (n.beh === 'loop' || (Math.abs(n.x - cam.x) < 130 && Math.abs(n.y - cam.y) < 130)) stepNpc(n, dt);
+  for (const n of NPCS) if (n.beh === 'loop' || (Math.abs(n.x - cam.x) < 110 && Math.abs(n.y - cam.y) < 110)) stepNpc(n, dt);
   K = 8 * cam.z * DPR;
   ctx.setTransform(K, 0, 0, K, VW * DPR / 2 - cam.x * K, VH * DPR / 2 - cam.y * K);
-  const hw = VW * DPR / 2 / K + 4, hh = VH * DPR / 2 / K + 4, vx0 = cam.x - hw, vx1 = cam.x + hw, vy0 = cam.y - hh, vy1 = cam.y + hh;
-  drawGround(vx0, vy0, vx1, vy1);
-  const list = []; const near = n => n.x > vx0 - 4;
-  for (const p of PR) if (p.x1 > vx0 - 4 && p.x0 < vx1 + 4 && p.y > vy0 - 2 && p.y - p.top < vy1 + 40) list.push(p);
-  for (const n of NPCS) if (n.x > vx0 - 4 && n.x < vx1 + 4 && n.y > vy0 - 4 && n.y < vy1 + 6) list.push({ y: n.y, n, fn: null });
+  const hw = VW * DPR / 2 / K + 2, hh = VH * DPR / 2 / K + 2, vx0 = cam.x - hw, vx1 = cam.x + hw, vy0 = cam.y - hh, vy1 = cam.y + hh;
+  drawChunks(vx0, vy0, vx1, vy1);
+  const list = [];
+  propsInView(vx0, vy0, vx1, vy1, list);
+  for (const n of NPCS) if (n.x > vx0 - 4 && n.x < vx1 + 4 && n.y > vy0 - 4 && n.y < vy1 + 6) list.push({ y: n.y, n });
   list.push({ y: player.y, pl: 1 });
   list.sort((a, b) => a.y - b.y);
   for (const e of list) { if (e.pl) { fe(player.x, player.y + .05, .9, .4, 'rgba(255,212,0,.55)'); person(player.x, player.y, player.o, player.ph, player.face, player.mv, null); } else if (e.n) drawNpc(e.n); else e.fn(); }
   ctx.globalAlpha = .45; person(player.x, player.y, player.o, player.ph, player.face, player.mv, null); ctx.globalAlpha = 1;
   drawMini();
-  const z = placeName(player.x, player.y); if (z !== lastZone) { lastZone = z; cvPlace.textContent = z; }
+  const z = SCN.place || placeName(player.x, player.y); if (z !== lastZone) { lastZone = z; cvPlace.textContent = z; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
