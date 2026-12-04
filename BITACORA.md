@@ -2,7 +2,7 @@
 
 Juego HTML5 canvas, vista cenital cartoon, móvil primero. Unidades: metros. Abrir `index.html`.
 Artefacto: slug `37d72d46-befe-4aac-8410-309dd99bee23` · https://claude.ai/artifact/7twDcB8s8R37jTXf2s6zzn
-Última versión publicada: `1796349520-0907` (usar como base_version).
+Última versión publicada: `1796350132-537b` (usar como base_version).
 Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 
 ## SECCIONES (dónde está cada cosa)
@@ -18,8 +18,9 @@ Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 | Colisiones y suelo | js/world.js | `function hit`, `buildSolidGrid`, `drawGround` |
 | NPCs: aspectos y comportamientos | js/npcs.js | `const L`, `stepNpc`, `moveTo`, `drawNpc`, `buildPeople` |
 | Escenas, chunks, interior del Coliseo | js/scenes.js | `snapshot`, `useScene`, `drawChunks`, `colosseumInteriorGround`, `interiorHit`, `buildColosseumInterior` |
-| Combates de gladiadores (lógica) | js/quest.js | `ST =`, `organize`, `startFight`, `stepFighter`, `strike`, `appeal`, `endFight`, `sweep`, `camFocus` |
-| Combates (dibujo del gladiador) | js/quest.js | `drawGladiator`, `helmet`, `weapon`, `shield`, `leg` (npcs.js `drawNpc` lo llama si `n.glad`) |
+| Combates: datos, efectos, cámara | js/quest.js | `ST =`, `PAIRS`, `strike`, `appeal`, `ask`, `sweep`, `fightUpdate`, `camFocus` |
+| Espectáculos: menú y unidades | js/quest.js | `organize`, `startShow`, `mkUnit`, `stepUnit`, `knock`, `checkEnd`, `resolve`, `huntEnd`, `dismount`, `carryOut` |
+| Dibujo gladiador / fieras | js/quest.js | `drawGladiator`, `head`, `weapon`, `shield`, `leg`, `drawBeast` (npcs.js `drawNpc` lo llama si `n.glad`) |
 | Botones Salir / Ver combate | index.html `#cbar` + game.js `_cb` | `bexit`, `bwatch`, `Q.watch` |
 | Diálogos / toast / objetivo | js/quest.js | `showLine`, `talkSeq`, `toast`, `setObj` |
 | Bucle principal, entrada/salida de escenas, minimapa | js/game.js | `function frame`, `goScene`, `miniBase`, `camFocus` |
@@ -30,7 +31,7 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 ## MENÚ (edificios y acciones)
 | Edificio | Acciones |
 |---|---|
-| Anfiteatro Flavio (Coliseo) | Opcional. Entrar por la entrada de honor (centro fachada sur). **Lanista** (sala oeste) o **Cuestor** (palco) → **Organizar combate** (5 parejas o al azar). En el combate: **Missio / Iugula**, **Ver combate** (cámara) y **Salir** del Coliseo cuando quieras (el combate sigue). |
+| Anfiteatro Flavio (Coliseo) | Opcional. Entrar por la entrada de honor (centro fachada sur). **Lanista** (sala oeste) o **Cuestor** (palco) → **Organizar espectáculo**: duelo 1v1 (5 parejas o azar), catervarii 2v2/3v3, equites a caballo, venatio (león, oso, toro, 2 leones vs 3 cazadores). En el combate: **Missio / Iugula**, **Ver combate** (cámara) y **Salir** del Coliseo cuando quieras (el combate sigue). |
 | Foro Romano (Rostra, Curia, basílicas, templos) | Explorar (gente ambiental: oradores, senadores, cambistas, sacrificio en Saturno). |
 | Templo de Vesta / Atrio de las Vestales | Explorar. |
 | Capitolio (Júpiter, Tabulario) | Explorar. |
@@ -53,3 +54,4 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 - 2026-12-04 · Combates rehechos: sin tutorial ni preguntas; elegir pareja y luchar (quest.js reescrito; npcs.js: beh 'fight', `pspd`, `lie`; scenes.js: `HAREN`; game.js: `camFocus`, `questGround`).
 - 2026-12-04 · Creada skill `.claude/skills/roma` y esta bitácora.
 - 2026-12-04 · Combates más vistosos (drawGladiator + técnicas), árbitro lejos, arena libre al instante, botones Salir/Ver combate, Coliseo opcional (sin misión).
+- 2026-12-04 · Gladiadores con estilo chibi (cabeza grande, cara visible tras la rejilla); nuevos espectáculos: catervarii, equites (desmontan), venatio con fieras que suben del hipogeo. FIGHT ahora es {type,U[]}.
