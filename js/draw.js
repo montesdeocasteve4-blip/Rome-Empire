@@ -346,7 +346,7 @@ function colosseumGround(o) {
     for (let j = 0; j < N; j++) {
       const t = j / N, rx = lerp(o.inA, o.arA, t), ry = lerp(o.inB, o.arB, t), yc = cy - Hv * (1 - t);
       fe(cx, yc, rx, ry, j % 2 ? '#cfc4a2' : '#d9cfae');
-      if (K > 8) { const r = mulberry(j * 31 + (o.seed || 5)); const col1 = CROWD[r() * CROWD.length | 0]; dashRing(cx, yc, rx - .7, ry - .7, col1, 1.0, [.5, .55], r() * 3); dashRing(cx, yc, rx - 1.5, ry - 1.5, CROWD[r() * CROWD.length | 0], .9, [.45, .6], r() * 3); }
+      if (K > 60) { const r = mulberry(j * 31 + (o.seed || 5)); const col1 = CROWD[r() * CROWD.length | 0]; dashRing(cx, yc, rx - .7, ry - .7, col1, 1.0, [.5, .55], r() * 3); dashRing(cx, yc, rx - 1.5, ry - 1.5, CROWD[r() * CROWD.length | 0], .9, [.45, .6], r() * 3); }
     }
     fe(cx, cy, o.arA + .8, o.arB + .8, '#8a7a5a'); fe(cx, cy, o.arA, o.arB, '#e5cd8f'); ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, o.arA, o.arB, 0, 0, TAU); ctx.clip(); ctx.fillStyle = T.sand; ctx.fillRect(cx - o.arA, cy - o.arB, o.arA * 2, o.arB * 2); ctx.restore();
     if (o.hypo) { ctx.strokeStyle = 'rgba(90,70,40,.25)'; ctx.lineWidth = .2; for (let i = -3; i <= 3; i++) { ln(cx + i * 9, cy - o.arB * .75, cx + i * 9, cy + o.arB * .75, 'rgba(90,70,40,.22)', .25); } }
@@ -397,7 +397,7 @@ function circusBuild(o) {
     for (let j = 0; j <= N; j++) {
       const t = j / N, q = ringRect(t);
       path(q.x, q.y, q.w, q.d); ctx.fillStyle = j % 2 ? '#cfc4a2' : '#d9cfae'; ctx.fill();
-      if (j < N && K > 6) { const rg = mulberry(j * 17 + 3); ctx.strokeStyle = CROWD[rg() * CROWD.length | 0]; ctx.lineWidth = 1.0; ctx.setLineDash([.5, .55]); ctx.lineDashOffset = rg() * 3; path(q.x + .7, q.y + .7, q.w - 1.4, q.d - 1.4); ctx.stroke(); ctx.strokeStyle = CROWD[rg() * CROWD.length | 0]; ctx.lineWidth = .9; ctx.setLineDash([.45, .6]); path(q.x + 1.5, q.y + 1.5, q.w - 3, q.d - 3); ctx.stroke(); ctx.setLineDash([]); }
+      if (j < N && K > 60) { const rg = mulberry(j * 17 + 3); ctx.strokeStyle = CROWD[rg() * CROWD.length | 0]; ctx.lineWidth = 1.0; ctx.setLineDash([.5, .55]); ctx.lineDashOffset = rg() * 3; path(q.x + .7, q.y + .7, q.w - 1.4, q.d - 1.4); ctx.stroke(); ctx.strokeStyle = CROWD[rg() * CROWD.length | 0]; ctx.lineWidth = .9; ctx.setLineDash([.45, .6]); path(q.x + 1.5, q.y + 1.5, q.w - 3, q.d - 3); ctx.stroke(); ctx.setLineDash([]); }
     }
     const q = q1; path(q.x - .6, q.y - .6, q.w + 1.2, q.d + 1.2); ctx.fillStyle = '#8a7a5a'; ctx.fill(); path(q.x, q.y, q.w, q.d); ctx.fillStyle = T.sand; ctx.fill();
     // spina

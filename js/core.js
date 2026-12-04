@@ -24,7 +24,7 @@ const cv = $('c'), ctx = cv.getContext('2d');
 let VW = innerWidth, VH = innerHeight, DPR = 1, K = 19;
 const cam = { x: 210, y: 250, z: 2.4 };
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2); VW = innerWidth; VH = innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 1.25); VW = innerWidth; VH = innerHeight;
   cv.width = VW * DPR; cv.height = VH * DPR;
 }
 addEventListener('resize', resize); resize();
