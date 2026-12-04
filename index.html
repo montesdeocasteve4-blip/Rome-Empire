@@ -14,11 +14,11 @@ html,body{margin:0;height:100%;background:#1b1712;overflow:hidden;font-family:Ge
 #place b{display:block;font-size:16px}#place span{font-size:12px;opacity:.8}
 #tools{position:fixed;right:8px;top:122px;display:flex;gap:6px}#mini{position:fixed;right:8px;top:8px;width:160px;height:107px;border:2px solid #7a5a32;border-radius:10px;box-shadow:0 3px 0 #7a5a32;background:#6a9a47}
 #tools .btn{padding:7px 10px;min-width:40px}
-#stick{position:fixed;left:18px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(246,233,204,.25);border:2px solid rgba(246,233,204,.55);display:none}
+#stick{position:fixed;left:18px;bottom:30px;width:124px;height:124px;border-radius:50%;background:rgba(246,233,204,.3);border:2px solid rgba(246,233,204,.6);z-index:4}
 #knob{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:rgba(246,233,204,.85);border:2px solid #7a5a32}
 #act{position:fixed;right:18px;bottom:30px;display:none;width:92px;height:92px;border-radius:50%;font-size:15px;line-height:1.1}
-#run{position:fixed;right:22px;bottom:134px;display:none;width:60px;height:60px;border-radius:50%;font-size:13px}
-body.touch #stick,body.touch #run{display:block}
+#run{position:fixed;right:22px;bottom:50px;width:72px;height:72px;border-radius:50%;font-size:14px;z-index:4}
+#stick,#run{display:block}@media (hover:hover) and (pointer:fine){#stick,#run{display:none}}
 #dlg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,calc(100vw - 16px));background:rgba(250,240,215,.97);border:3px solid #7a5a32;border-radius:14px;padding:12px 14px 10px;display:none;box-shadow:0 4px 0 #7a5a32;z-index:5}
 #dlg h4{margin:0 0 4px;font-size:16px;color:#7a2a14}#dlg p{margin:0;font-size:16px;line-height:1.35}#dlg small{display:block;margin-top:6px;opacity:.65;font-size:12px}
 #toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:#7a2a14;color:#fbf0d4;border:2px solid #e3c06a;border-radius:12px;padding:8px 14px;font-weight:700;opacity:0;transition:.35s;pointer-events:none;text-align:center;max-width:90vw;z-index:6}
@@ -38,7 +38,7 @@ kbd{background:#fff7e0;border:1px solid #7a5a32;border-radius:5px;padding:1px 6p
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="top">
-  <div id="place"><b id="pname">Roma</b><span>Año 113 d.C. · WASD mover · Shift correr</span></div>
+  <div id="place"><b id="pname">Roma</b><span>Año 113 d.C. · Joystick para moverte</span></div>
   <canvas id="mini" width="320" height="214"></canvas>
 <div id="tools"><button class="btn" id="bzi">＋</button><button class="btn" id="bzo">－</button></div>
 </div>

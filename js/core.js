@@ -134,12 +134,11 @@ let touchMode = false;
 addEventListener('keydown', e => { keys[e.code] = true; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); if (window.onKey) window.onKey(e.code); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 (function () {
-  const st = $('stick'), kn = $('knob'); let id = null, cx = 0, cy = 0;
-  function mv(t) { let dx = t.clientX - cx, dy = t.clientY - cy; const l = Math.hypot(dx, dy), m = 52; if (l > m) { dx *= m / l; dy *= m / l; } kn.style.transform = `translate(${dx}px,${dy}px)`; joy.x = dx / m; joy.y = dy / m; }
-  st.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; id = t.identifier; const r = st.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; mv(t); }, { passive: false });
-  st.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === id) mv(t); }, { passive: false });
-  const end = e => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; kn.style.transform = ''; joy.x = joy.y = 0; } };
-  st.addEventListener('touchend', end); st.addEventListener('touchcancel', end);
-  addEventListener('touchstart', () => { if (!touchMode) { touchMode = true; document.body.classList.add('touch'); } }, { passive: true });
-  const rn = $('run'); rn.addEventListener('touchstart', e => { e.preventDefault(); joy.run = !joy.run; rn.style.background = joy.run ? '#e3c06a' : ''; }, { passive: false });
+  const st = $('stick'), kn = $('knob'), rn = $('run'); let id = null, cx = 0, cy = 0;
+  function mv(e) { let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy), m = 52; if (l > m) { dx *= m / l; dy *= m / l; } kn.style.transform = `translate(${dx}px,${dy}px)`; joy.x = dx / m; joy.y = dy / m; }
+  st.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; st.setPointerCapture(id); const r = st.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; mv(e); });
+  st.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+  const end = e => { if (e.pointerId === id) { id = null; kn.style.transform = ''; joy.x = joy.y = 0; } };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); st.addEventListener('lostpointercapture', end);
+  rn.addEventListener('pointerdown', e => { e.preventDefault(); joy.run = !joy.run; rn.style.background = joy.run ? '#e3c06a' : ''; });
 })();
