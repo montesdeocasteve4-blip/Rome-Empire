@@ -33,6 +33,7 @@ function wander(look, rect, o = {}) { return spawn(look, rect[0] + rr(0, rect[2]
 function follower(look, leader, dx, dy, o = {}) { return spawn(look, leader.x + dx, leader.y + dy, { beh: 'follow', leader, dx, dy, ...o }); }
 
 function stepNpc(n, dt) {
+  if (n.beh === 'fight') return;
   let tx = null, ty = null, sp = n.speed;
   if (n.beh === 'route') {
     if (n.wait > 0) { n.wait -= dt; } else {
@@ -45,7 +46,7 @@ function stepNpc(n, dt) {
       if (n.tx != null) { tx = n.tx; ty = n.ty; if (Math.hypot(tx - n.x, ty - n.y) < .6) { n.tx = null; n.wait = rr(1, 5); tx = null; } }
     }
   } else if (n.beh === 'path') {
-    const p = n.pts[n.i]; tx = p[0]; ty = p[1]; sp = 3.6;
+    const p = n.pts[n.i]; tx = p[0]; ty = p[1]; sp = n.pspd || 3.6;
     if (Math.hypot(tx - n.x, ty - n.y) < .5) { n.i++; tx = null; if (n.i >= n.pts.length) { n.beh = 'stand'; if (n.faceEnd != null) n.face = n.faceEnd; const cb = n.cb; n.cb = null; cb && cb(n); } }
   } else if (n.beh === 'follow') {
     const l = n.leader, ax = l.x + n.dx, ay = l.y + n.dy; const d = Math.hypot(ax - n.x, ay - n.y);
@@ -65,7 +66,8 @@ function drawNpc(n) {
   if (n.hidden) return;
   if (n.beh === 'loop') { if (n.kind === 'chariot') chariot(n.x, n.y, n.dir2 > 0 ? 1 : -1, n.ph, n.col); else if (n.kind === 'boat') boat(n); return; }
   if (n.kind === 'animal') { animal(n.x, n.y, n.an, n.face === 1 ? -1 : 1, n.ph, n.mv); return; }
-  person(n.x, n.y, n.o, n.ph, n.face, n.mv, n.mv ? null : n.act);
+  if (n.lie) { ctx.save(); ctx.translate(n.x, n.y - .3); ctx.rotate(-Math.PI / 2); ctx.translate(-n.x, -n.y); person(n.x, n.y, n.o, 0, 0, 0, null); ctx.restore(); return; }
+  person(n.x, n.y, n.o, n.ph, n.face, n.mv, n.mv && n.beh !== 'fight' ? null : n.act);
 }
 function boat(n) { ctx.save(); ctx.translate(n.x, n.y); fe(0, 1, 6, 1.5, 'rgba(20,40,60,.25)'); poly([-6, -1, 6, -1, 5, 1.2, -5, 1.2], '#7a5232'); fr(-5, -1.6, 10, .6, '#a47845'); for (let i = 0; i < 4; i++) fe(-3.5 + i * 2.3, -2, .6, .8, '#a8683a'); ctx.restore(); }
 function animalNpc(an, x, y, o) { return spawn({}, x, y, { ...o, kind: 'animal', an, beh: o.beh || 'wander' }); }

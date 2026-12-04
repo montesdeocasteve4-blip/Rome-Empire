@@ -69,16 +69,17 @@ function frame(now) {
     if (!hit(player.x + mx, player.y, .45)) player.x += mx; if (!hit(player.x, player.y + my, .45)) player.y += my;
     player.face = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 1 : 2) : (ay < 0 ? 3 : 0); player.mv = 1; player.ph += dt * (run ? 1.9 : 1.2); } else player.mv = 0;
   // puertas entre escenas
-  if (SCN === WORLD && player.x > GATE.x && player.x < GATE.x + GATE.w && player.y > GATE.y && player.y < GATE.y + GATE.h && ay < -.3) { goScene(INSIDE, AC.x, AC.y + AOY - 2, 3); if (Q.step === 0) setObj('Sube por el pasaje hasta el pulvinar y habla con el cuestor', NPC_ED); }
+  if (SCN === WORLD && player.x > GATE.x && player.x < GATE.x + GATE.w && player.y > GATE.y && player.y < GATE.y + GATE.h && ay < -.3) { goScene(INSIDE, AC.x, AC.y + AOY - 2, 3); if (!FIGHT) setObj('Habla con el cuestor (pulvinar) o el lanista (sala oeste)', NPC_ED); }
   if (SCN === INSIDE && player.y > AC.y + AOY + .5) goScene(WORLD, COL.cx, COL.cy + COL.b + 4, 0);
   fightUpdate(dt);
   const tk = !D.open && nearestTalker(); const ab = $('act'); if (tk) { if (ab.style.display !== 'block') ab.style.display = 'block'; ab.textContent = 'Hablar'; } else if (ab.style.display !== 'none') ab.style.display = 'none';
-  cam.x += (player.x - cam.x) * Math.min(1, dt * 6); cam.y += (player.y - cam.y) * Math.min(1, dt * 6);
+  const cf = camFocus() || [player.x, player.y]; cam.x += (cf[0] - cam.x) * Math.min(1, dt * 4); cam.y += (cf[1] - cam.y) * Math.min(1, dt * 4);
   for (const n of NPCS) if (n.beh === 'loop' || (Math.abs(n.x - cam.x) < 110 && Math.abs(n.y - cam.y) < 110)) stepNpc(n, dt);
   K = 8 * cam.z * DPR;
   ctx.setTransform(K, 0, 0, K, VW * DPR / 2 - cam.x * K, VH * DPR / 2 - cam.y * K);
   const hw = VW * DPR / 2 / K + 2, hh = VH * DPR / 2 / K + 2, vx0 = cam.x - hw, vx1 = cam.x + hw, vy0 = cam.y - hh, vy1 = cam.y + hh;
   drawChunks(vx0, vy0, vx1, vy1);
+  questGround();
   const list = [];
   propsInView(vx0, vy0, vx1, vy1, list);
   for (const n of NPCS) if (n.x > vx0 - 4 && n.x < vx1 + 4 && n.y > vy0 - 4 && n.y < vy1 + 6) list.push({ y: n.y, n });

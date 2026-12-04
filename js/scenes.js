@@ -126,7 +126,7 @@ function interiorHit(x, y, r) {
 function buildColosseumInterior() {
   const cx = AC.x, cy = AC.y;
   addP(cx - 18.5, cx - 15.5, cy + ARY - 3, 4, () => { const x = cx - 17.6, y = cy + ARY - 3.2; fr(x - .9, y - 1.4, 1.8, 1.4, '#8a5f33'); for (let i = 0; i < 6; i++) fr(x - .8 + i * .3, y - 3.2 + Math.abs(i - 2.5) * .25, .18, 1.9 - Math.abs(i - 2.5) * .25, '#d8b24a'); });
-  for (let i = 0; i < 3; i++) wander({ ...L.slave(), item: 'broom' }, [cx - 30, cy - 16, 60, 32], { speed: 1.2 });
+  for (let i = 0; i < 3; i++) HAREN.push(wander({ ...L.slave(), item: 'broom' }, [cx - 30, cy - 16, 60, 32], { speed: 1.2, name: 'Harenarius' }));
   for (let i = 0; i < 3; i++) spawn(L.vestal(), cx - 3 + i * 3, cy - ring(45)[1], { face: 0 });
   buildMunus();
 }
