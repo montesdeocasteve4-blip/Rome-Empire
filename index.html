@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Roma Imperial — Año 113 d.C.</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:#1b1712;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:#2b1d10}
+#c{position:fixed;inset:0;display:block}
+.btn{background:rgba(246,233,204,.94);border:2px solid #7a5a32;border-radius:12px;color:#3b2711;font:700 15px Georgia,serif;padding:8px 12px;box-shadow:0 3px 0 #7a5a32;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a5a32}
+#top{position:fixed;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;align-items:flex-start}
+#top>*{pointer-events:auto}
+#place{background:rgba(246,233,204,.94);border:2px solid #7a5a32;border-radius:12px;padding:6px 12px;max-width:62vw;box-shadow:0 3px 0 #7a5a32}
+#place b{display:block;font-size:16px}#place span{font-size:12px;opacity:.8}
+#tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#tools .btn{padding:7px 10px;min-width:40px}
+#stick{position:fixed;left:18px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(246,233,204,.25);border:2px solid rgba(246,233,204,.55);display:none}
+#knob{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:rgba(246,233,204,.85);border:2px solid #7a5a32}
+#act{position:fixed;right:18px;bottom:30px;display:none;width:92px;height:92px;border-radius:50%;font-size:15px;line-height:1.1}
+#run{position:fixed;right:22px;bottom:134px;display:none;width:60px;height:60px;border-radius:50%;font-size:13px}
+body.touch #stick,body.touch #run{display:block}
+#dlg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,calc(100vw - 16px));background:rgba(250,240,215,.97);border:3px solid #7a5a32;border-radius:14px;padding:12px 14px 10px;display:none;box-shadow:0 4px 0 #7a5a32;z-index:5}
+#dlg h4{margin:0 0 4px;font-size:16px;color:#7a2a14}#dlg p{margin:0;font-size:16px;line-height:1.35}#dlg small{display:block;margin-top:6px;opacity:.65;font-size:12px}
+#toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:#7a2a14;color:#fbf0d4;border:2px solid #e3c06a;border-radius:12px;padding:8px 14px;font-weight:700;opacity:0;transition:.35s;pointer-events:none;text-align:center;max-width:90vw;z-index:6}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;background:rgba(20,14,8,.78);display:none;align-items:center;justify-content:center;z-index:10;padding:10px}
+.ov.on{display:flex}
+.card{background:#f6e9cc;border:3px solid #7a5a32;border-radius:16px;padding:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 6px 0 #7a5a32;touch-action:pan-y}
+.card h2{margin:0 0 6px;color:#7a2a14}.card p{line-height:1.4;margin:6px 0}
+#mapc{width:100%;aspect-ratio:3/2;border:2px solid #7a5a32;border-radius:10px;background:#6a9a47;display:block;touch-action:none}
+#plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+#plist .btn{font-size:12px;padding:6px 8px;text-align:left;box-shadow:0 2px 0 #7a5a32}
+#plist .btn.no{opacity:.45}
+.cx{border-top:1px solid #c9ad7a;padding:8px 0}.cx b{color:#7a2a14}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#intro h1{margin:0;font-size:30px;color:#7a2a14;letter-spacing:.5px}#intro .sub{font-style:italic;margin-bottom:8px}
+kbd{background:#fff7e0;border:1px solid #7a5a32;border-radius:5px;padding:1px 6px;font-size:13px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="top">
+  <div id="place"><b id="pname">Roma</b><span>Año 113 d.C. · Saturnales</span></div>
+  <div id="tools"><button class="btn" id="bzi">＋</button><button class="btn" id="bzo">－</button></div>
+</div>
+<div id="stick"><div id="knob"></div></div>
+<button class="btn" id="run">Correr</button>
+<button class="btn" id="run" style="display:none">.</button>
+<script src="js/core.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/world.js"></script>
+<script src="js/npcs.js"></script>
+<script src="js/game.js"></script>
+</body></html>
