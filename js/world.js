@@ -94,6 +94,11 @@ function buildWorld() {
   colossus(468, 270);
   colosseumGround({ cx: 626, cy: 262, a: 94, b: 78, Hv: 26, vel: true, hypo: true, seed: 3 });
   colosseumGround({ cx: 772, cy: 262, a: 26, b: 20, Hv: 9, arA: 14, arB: 10, seed: 9 });
+  // Ludus Magnus: bloque de celdas rodeando la arena de entrenamiento; puerta al sur
+  const LW = '#d8c9a8';
+  block(730, 218, 86, 14, 6, LW, T.roofRed); block(730, 232, 12, 76, 6, LW, T.roofRed); block(804, 232, 12, 76, 6, LW, T.roofRed);
+  block(730, 308, 38, 26, 6, LW, T.roofRed); block(778, 308, 38, 26, 6, LW, T.roofRed);
+  addP(766, 780, 335, 9, () => { const x0 = 768, y0 = 335; column(x0 + 1, y0, 6, .9, '#efe8d6'); column(x0 + 9, y0, 6, .9, '#efe8d6'); fr(x0 - .6, y0 - 7.6, 11.2, 1.1, '#e6dcc4'); fr(x0 + 1.4, y0 - 6.5, 7.2, 6.5, 'rgba(30,20,10,.85)'); dkText('LVDVS MAGNVS', x0 + 5, y0 - 6.8, .85, '#5a3a1a'); });
   // ---- Foros Imperiales ----
   enclosure(100, 6, 132, 98, 1.6, 7, { e: [[70, 96]] }, '#d9cfb8', '#e8dfc8');
   basilica({ x: 116, y: 50, w: 100, d: 20, H: 8, n: 24, tiers: 2, wall: '#ece4d0', name: 'BASILICA VLPIA', statues: true });
@@ -207,7 +212,7 @@ function buildWorld() {
   poi('meta', 'Meta Sudans', 504, 254, 14, 'Fuente cónica de ladrillo (la "meta sudante") cerca del Coliseo, que goteaba agua. Los gladiadores y espectadores pasaban junto a ella.');
   poi('coloso', 'Coloso de Nerón', 468, 268, 14, 'Estatua de bronce de unos 30 m. Vespasiano cambió la cabeza de Nerón por la del dios Sol, con corona de rayos. Según una teoría, el Coliseo (Anfiteatro Flavio) acabó llamándose así por estar a su lado.');
   poi('coliseo', 'Anfiteatro Flavio (Coliseo)', 626, 270, 110, 'Inaugurado en el año 80 con 100 días de juegos. 189 × 156 m, unos 50.000 espectadores y 80 arcos de entrada; los asientos se numeraban con fichas (tesserae). Un toldo (velarium) lo manejaban marineros de la flota de Miseno. En 107 Trajano celebró 123 días de juegos tras vencer a los dacios.');
-  poi('ludus', 'Ludus Magnus', 772, 280, 44, 'La mayor escuela de gladiadores de Roma, con su propia arena de entrenamiento y un túnel subterráneo al Coliseo. Los gladiadores eran propiedad del emperador y entrenaban con armas de madera.');
+  poi('ludus', 'Ludus Magnus', 772, 330, 44, 'La mayor escuela de gladiadores de Roma. Puedes entrar por la puerta sur: celdas, armería, enfermería, arena de entrenamiento y un túnel al Coliseo. Aquí se reclutan y entrenan esclavos y soldados.');
   poi('circo', 'Circo Máximo', 460, 430, 0, 'Más de 600 m de largo y capacidad para 150.000 personas o más. Cuatro facciones rivales (Blancos, Rojos, Azules y Verdes) competían en carreras de cuadrigas de siete vueltas. En el centro, el obelisco de Augusto traído de Egipto.', [150, 420, 621, 22]);
   poi('palatino', 'Colina Palatina · Palacios', 320, 398, 100, 'Según la tradición, la colina donde Rómulo fundó Roma. De "Palatium" viene "palacio". Domiciano construyó la Domus Flavia y la Domus Augustana. El emperador Trajano salió de Roma en otoño de 113 rumbo a Oriente para la guerra contra Partia.');
   poi('trajano', 'Foro de Trajano', 165, 80, 56, 'Inaugurado en 112 d.C., obra del arquitecto Apolodoro de Damasco, financiado con el botín de las guerras dacias. Tiene plaza, estatua ecuestre, Basílica Ulpia y dos bibliotecas (griega y latina).');

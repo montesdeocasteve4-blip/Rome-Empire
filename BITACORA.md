@@ -21,6 +21,7 @@ Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 | Combates: datos, efectos, cámara | js/quest.js | `ST =`, `PAIRS`, `strike`, `appeal`, `ask`, `sweep`, `fightUpdate`, `camFocus` |
 | Espectáculos: menú y unidades | js/quest.js | `organize`, `startShow`, `mkUnit`, `stepUnit`, `knock`, `checkEnd`, `resolve`, `huntEnd`, `dismount`, `carryOut`, `release` (abrazo del oso) |
 | Dibujo gladiador / fieras | js/quest.js | `drawGladiator`, `head`, `weapon`, `shield`, `leg`, `drawBeast`, `drawBear` (npcs.js `drawNpc` lo llama si `n.glad`) |
+| Ludus Magnus interior, reclutas, entrenamiento | js/ludus.js | `LC`, `ludusWalk`, `ludusGround`, `buildLudus`, `R` (roster), `newRecruit`, `train`, `lanistaMenu`, `centurionMenu`, `docMenu`, `ludusUpdate` |
 | Sonido (Web Audio sintetizado) | js/sound.js + botón `#bsnd` | `SFX.clang/block/hit/whoosh/fall/roar/tuba/cheer/crowd` |
 | Botones Salir / Ver combate | index.html `#cbar` + game.js `_cb` | `bexit`, `bwatch`, `Q.watch` |
 | Diálogos / toast / objetivo | js/quest.js | `showLine`, `talkSeq`, `toast`, `setObj` |
@@ -32,12 +33,12 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 ## MENÚ (edificios y acciones)
 | Edificio | Acciones |
 |---|---|
-| Anfiteatro Flavio (Coliseo) | Opcional. Entrar por la entrada de honor (centro fachada sur). **Lanista** (sala oeste) o **Cuestor** (palco) → **Organizar espectáculo**: duelo 1v1 (5 parejas o azar), catervarii 2v2/3v3, equites a caballo, venatio (león, oso, toro, 2 leones vs 3 cazadores). Se lucha hasta caer (sin rendiciones); **Ver combate** (cámara) y **Salir** del Coliseo cuando quieras (el combate sigue). |
+| Anfiteatro Flavio (Coliseo) | Opcional. Entrar por la entrada de honor (centro fachada sur). **Lanista** (sala oeste) o **Cuestor** (palco) → **Organizar espectáculo** (ahora solo): ⚔ esclavo contra esclavo (usa tus esclavos del Ludus; si pierden mueren) y 🦁 venatio (león/oso/toro/2 leones). Antes: duelo 1v1 (5 parejas o azar), catervarii 2v2/3v3, equites a caballo, venatio (león, oso, toro, 2 leones vs 3 cazadores). Se lucha hasta caer (sin rendiciones); **Ver combate** (cámara) y **Salir** del Coliseo cuando quieras (el combate sigue). |
 | Foro Romano (Rostra, Curia, basílicas, templos) | Explorar (gente ambiental: oradores, senadores, cambistas, sacrificio en Saturno). |
 | Templo de Vesta / Atrio de las Vestales | Explorar. |
 | Capitolio (Júpiter, Tabulario) | Explorar. |
 | Arco de Tito, Meta Sudans, Coloso | Explorar. |
-| Ludus Magnus | Explorar (entrenamiento de gladiadores). |
+| Ludus Magnus (puerta en mundo x768–778,y≈330; túnel al Coliseo por su lado oeste) | Entrar. **Lanista**: recibir esclavo (máx 6). **Centurión**: reclutar soldado, entrenar (palus, pesas, carrera, escudo). **Doctor**/Medicus. Hablar con un recluta: entrenarlo o ponerlo a descansar. Esclavo sube nivel con xp (atk/hp/vel/def). |
 | Circo Máximo | Explorar (carreras de cuadrigas en bucle). |
 | Palatino (palacios) | Explorar. |
 | Foros imperiales (César, Augusto, Paz, Trajano, Columna, Mercados) | Explorar. |
@@ -51,6 +52,7 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 - Combate: gladiadores dibujados de perfil con su equipo real (casco, manica, grebas, escudo y arma de su tipo), técnicas: golpe normal/fuerte, combos, esquiva (ligeros), golpe de escudo (pesados), choque de armas, derribo, red del retiario. Vida, aguante, bloqueo con escudo, críticos, red del retiario, sangre en la arena, gritos del público, árbitro que sigue la pelea, harenarii que se apartan y luego rastrillan la sangre. Sin rendiciones: se lucha hasta 0 de vida; el caído queda en la arena y lo retiran. Muerte: libitinarios retiran el cuerpo por el este. Empate a los 90 s. Al decidir, la arena queda libre al instante; la cámara sigue el desenlace unos segundos. Árbitro a ~6,5 m (stantes missi).
 
 ## REGISTRO
+- 2026-12-04 · Eliminados gladiadores ambientales y pares/catervarii/equites. Nuevo js/ludus.js (Ludus Magnus enterable, reclutas, entrenamiento). quest.js: tipo `sla`, `rosterBack`; menú solo esclavo vs esclavo + venatio.
 - 2026-12-04 · Entrada de honor en la fachada sur del Coliseo; interior con salas y puertas reales.
 - 2026-12-04 · Combates rehechos: sin tutorial ni preguntas; elegir pareja y luchar (quest.js reescrito; npcs.js: beh 'fight', `pspd`, `lie`; scenes.js: `HAREN`; game.js: `camFocus`, `questGround`).
 - 2026-12-04 · Creada skill `.claude/skills/roma` y esta bitácora.

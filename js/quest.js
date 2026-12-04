@@ -55,10 +55,9 @@ function buildMunus() {
 // ---------- Organizar ----------
 function organize(who) {
   if (FIGHT) return talkSeq([[who, 'Ya hay un espectáculo en la arena.']]);
+  const sl = R.filter(r => r.kind === 'slave' && !r.busy && !r.away);
   showLine(who, '¿Qué espectáculo preparamos?', [
-    { t: '⚔ Duelo de gladiadores (1 contra 1)', f: () => showLine(who, 'Elige la pareja.', [...PAIRS.map(p => ({ t: pname(p), f: () => startShow('duel', [[p[0]], [p[1]]]) })), { t: 'Al azar', f: () => { const p = rpick(PAIRS); startShow('duel', [[p[0]], [p[1]]]); } }]) },
-    { t: '👥 Catervarii: combate en grupo', f: () => showLine(who, '¿Cuántos por bando?', [2, 3].map(k => ({ t: `${k} contra ${k}`, f: () => { const ps = shuffle(PAIRS).slice(0, k); startShow('group', [ps.map(p => p[0]), ps.map(p => p[1])]); } }))) },
-    { t: '🐎 Equites: duelo a caballo', f: () => startShow('duel', [['eq'], ['eq']], true) },
+    { t: sl.length >= 2 ? `⚔ Esclavo contra esclavo: ${sl[0].name} y ${sl[1].name} (tuyos)` : sl.length ? `⚔ Esclavo contra esclavo: ${sl[0].name} (tuyo) y otro` : '⚔ Esclavo contra esclavo', f: () => startShow('duel', [['sla'], ['sla']], false, [[sl[0]], [sl[1]]]) },
     { t: '🦁 Venatio: cazadores contra fieras', f: () => showLine(who, '¿Qué fiera sube del hipogeo?', [
       { t: 'León contra dos cazadores', f: () => startShow('hunt', [['ven', 'ven'], ['lion']]) },
       { t: 'Oso contra dos cazadores', f: () => startShow('hunt', [['ven', 'ven'], ['bear']]) },
@@ -76,19 +75,20 @@ Object.assign(ST, {
   bear: { hp: 320, atk: 20, def: 0, spd: 3.2, rch: 2, beast: 'Oso' },
   bull: { hp: 250, atk: 21, def: 0, spd: 4.3, rch: 1.9, beast: 'Toro' },
 });
-GT.ven = 'Venator';
+GT.ven = 'Venator'; GT.sla = 'Esclavo'; ST.sla = { hp: 90, atk: 11, def: 0, spd: 3.2, rch: 1.6 };
 const FC = () => ({ x: AC.x, y: AC.y + 9 });   // centro del espectáculo, frente al pulvinar
 const setM = (f, m, t) => { f.mode = m; f.mt = t; f.mt0 = t; };
 const tick = (f, dt) => (f.mt -= dt) <= 0;
 const BEASTS = [];
-function mkUnit(g, team, x, y, name) {
-  const s = ST[g], beast = !!s.beast;
-  const look = beast ? {} : g === 'ven' ? { ...L.base(), k: 'tunic', c: '#a8743a' } : L.gladiator(g);
+function mkUnit(g, team, x, y, name, rec) {
+  let s = ST[g]; const beast = !!s.beast;
+  if (rec) { const b = recStats(rec); s = { ...s, hp: b.hp / 1.35, atk: b.atk, spd: b.spd, def: b.def }; name = rec.name; rec.away = true; if (rec.n) rec.n.hidden = true; }
+  const look = beast ? {} : g === 'sla' ? { ...L.base(), k: 'tunic', c: rec ? rec.n.o.c : rpick(['#8b6a45', '#a07a50', '#7a6a58']), item: 'sword' } : g === 'ven' ? { ...L.base(), k: 'tunic', c: '#a8743a' } : L.gladiator(g);
   const n = spawn(look, x, y, { face: team ? 1 : 2, name: beast ? s.beast : name + ' (' + GT[g] + ')', pspd: 4.5 });
   const f = { n, g, team, beast, name: beast ? s.beast : name, s, hp: s.hp * (beast ? 1 : 1.35), max: s.hp * (beast ? 1 : 1.35), st: 100, cd: rr(.8, 1.6), mode: 'walk', mt: 0, mt0: 1, dir: team ? -1 : 1, orb: Math.random() < .5 ? 1 : -1, net: g === 'ret', netT: 0, kx: 0, ky: 0, dealt: 0, heavy: false, combo: false, out: false, rise: 0, beard: Math.random() < .5, hair: rpick(['#2a1d14', '#3b2a1a', '#5a3a20', '#1a1410']) };
-  n.glad = f; return f;
+  f.rec = rec; n.glad = f; return f;
 }
-function startShow(type, teams, mounted) {
+function startShow(type, teams, mounted, recs) {
   const c = FC(), nm = shuffle(NAMES); let ni = 0;
   Q.watch = true;
   goScene(INSIDE, AC.x - 2, AC.y + 29.5, 3);   // se mira desde el podio, junto al pulvinar
@@ -99,7 +99,7 @@ function startShow(type, teams, mounted) {
       if (ST[g].beast) {   // la fiera sube por una trampilla del hipogeo
         const f = mkUnit(g, ti, c.x + 6 + i * 2, c.y - 2 + i * 4); f.rise = 1; f.hatch = [f.n.x, f.n.y]; setM(f, 'stop', 0); f.dir = -1; BEASTS.push(f); U.push(f); return;
       }
-      const f = mkUnit(g, ti, c.x - 13 + ti * 1.2, c.y + oy * .5 + ti * .8, nm[ni++]); U.push(f);
+      const f = mkUnit(g, ti, c.x - 13 + ti * 1.2, c.y + oy * .5 + ti * .8, nm[ni++], recs && recs[ti] && recs[ti][i]); U.push(f);
       if (mounted) { f.mounted = true; f.n.pspd = 7; }
       const dx = type === 'hunt' ? -5 : ti ? 3 + (mounted ? 3 : 0) : -3 - (mounted ? 3 : 0);
       moveTo(f.n, [[c.x + dx, c.y + oy]], () => setM(f, 'stop', 0), ti ? 1 : 2);
@@ -245,6 +245,12 @@ function knock(o, f) {   // sin rendiciones: se lucha hasta caer
   shout(['¡Habet!', '¡Hoc habet!', '¡Ohh!'], 10); carryOut(o, 1500);
   checkEnd();
 }
+function rosterBack(F, wt) {   // los esclavos de tu escuela vuelven al Ludus (o mueren)
+  for (const u of F.U) { const r = u.rec; if (!r) continue; r.away = false;
+    if (u.out && u.hp <= 0) { R.splice(R.indexOf(r), 1); r.n.hidden = true; toast(`☠ ${r.name} ha muerto en la arena`); }
+    else { r.n.hidden = false; if (u.team === wt) { r.wins++; r.xp += 2; r.lvl = 1 + Math.floor(r.xp / 3); toast(`🌿 ${r.name} gana y sube de nivel (${r.lvl})`); } }
+  }
+}
 function stopAll() { const F = FIGHT; F.phase = 'end'; for (const u of F.U) { if (u.n.beh !== 'path') { u.n.beh = 'stand'; u.n.mv = 0; } u.kx = u.ky = 0; if (!u.out) setM(u, 'stop', 0); } }
 function checkEnd() {
   const F = FIGHT, alive = [0, 1].map(t => F.U.filter(u => u.team === t && !u.out).length);
@@ -252,7 +258,7 @@ function checkEnd() {
   const wt = alive[0] ? 0 : 1, wins = F.U.filter(u => u.team === wt), los = F.U.filter(u => u.team !== wt);
   stopAll();
   if (F.type === 'hunt') return huntEnd(wt);
-  finishShow(F.U, 6); Q.wave = 3; SFX.cheer(1.3);
+  finishShow(F.U, 6); Q.wave = 3; SFX.cheer(1.3); rosterBack(F, wt);
   wins.forEach(w => Q.wins[w.name] = (Q.wins[w.name] || 0) + 1);
   toast(`🌿 Vence${wins.filter(w => !w.out).length > 1 ? 'n' : ''} ${wins.filter(w => !w.out).map(w => w.name).join(' y ')}`); shout(['¡Io!', '¡Euge!'], 12);
   celebrate(wins, true); sweep(8000);
@@ -324,7 +330,7 @@ function fightUpdate(dt) {
   if (F.t > (F.type === 'hunt' ? 150 : 150)) {   // agotamiento
     stopAll();
     if (F.type === 'hunt') return huntEnd(1);
-    toast('Stantes missi: empate, todos salen de pie'); shout(['¡Io!', '¡Euge!'], 10); finishShow(F.U, 3); celebrate(F.U.map(u => (u.out = false, u)), false); sweep(4000);
+    rosterBack(F, -1); toast('Stantes missi: empate, todos salen de pie'); shout(['¡Io!', '¡Euge!'], 10); finishShow(F.U, 3); celebrate(F.U.map(u => (u.out = false, u)), false); sweep(4000);
   }
 }
 // cámara: sigue la acción mientras estás mirando (al moverte la sueltas)
@@ -354,7 +360,7 @@ function leg(hx, hy, kx, ky, fx, fy, sk, g, back) {
   fe(fx + .09, fy - .04, .18, .08, '#4a3320');
 }
 function head(f, hx, hy) {
-  const g = f.g, sk = f.n.o.s || '#c68e5e', r = .42, hair = f.hair, crest = f.team ? '#2f5a9a' : '#b8352a';
+  const g = f.g === 'sla' ? 'ven' : f.g, sk = f.n.o.s || '#c68e5e', r = .42, hair = f.hair, crest = f.team ? '#2f5a9a' : '#b8352a';
   if (g === 'sec') {   // casco liso de huevo: solo se ven los ojos
     fe(hx + .03, hy - .02, r + .06, r + .1, MET); fe(hx - .08, hy - .16, .16, .14, 'rgba(255,255,255,.5)');
     poly([hx - .3, hy - .3, hx - .08, hy - .56, hx + .18, hy - .5, hx + .2, hy - .42], MET2);
@@ -401,7 +407,7 @@ function shield(g, x, y, col, up) {
 }
 function drawGladiator(n) {
   const f = n.glad; if (f.beast) return drawBeast(n);
-  const g = f.g, o = n.o, sk = o.s || '#c68e5e', col = f.team ? '#2f5a9a' : '#a8261c';
+  const g = f.g === 'sla' ? 'ven' : f.g, o = n.o, sk = o.s || '#c68e5e', col = f.team ? '#2f5a9a' : '#a8261c';
   let m = f.mode;
   if (n.mv && (m === 'walk' || m === 'stop' || m === 'win')) m = 'walk';
   if (n.mv && m === 'walk') { if (n.face === 1) f.dir = -1; else if (n.face === 2) f.dir = 1; }
@@ -439,18 +445,18 @@ function drawGladiator(n) {
   else if (kneel > .5) { leg(0, hipY, -.22, -.06, -.55, -.02, sk, g, true); leg(0, hipY, .3, hipY + .22, .34, 0, sk, g, false); }
   else { leg(0, hipY, -.12 - stride * .3, hipY + .32, -.24 - stride * .55, 0, sk, g, true); leg(0, hipY, .16 + stride * .3, hipY + .3, .24 + stride * .75, 0, sk, g, false); }
   // subligaculum / túnica corta
-  if (g === 'ven' || g === 'eq') poly([-.3, hipY - .12, .3, hipY - .12, .32, hipY + .2, -.32, hipY + .2], g === 'ven' ? '#a8743a' : o.c || '#c9a24a');
+  if (g === 'ven' || g === 'eq') poly([-.3, hipY - .12, .3, hipY - .12, .32, hipY + .2, -.32, hipY + .2], f.g === 'sla' ? o.c : g === 'ven' ? '#a8743a' : o.c || '#c9a24a');
   else poly([-.27, hipY - .12, .27, hipY - .12, .14, hipY + .24, -.17, hipY + .2], LIN);
   ctx.save(); ctx.translate(0, hipY); ctx.rotate(lean);
   // torso
-  if (g === 'ven' || g === 'eq') { fe(0, -.28, .29, .32, g === 'ven' ? '#a8743a' : o.c || '#c9a24a'); fr(-.29, -.06, .58, .1, LTH); }
+  if (g === 'ven' || g === 'eq') { fe(0, -.28, .29, .32, f.g === 'sla' ? o.c : g === 'ven' ? '#a8743a' : o.c || '#c9a24a'); fr(-.29, -.06, .58, .1, LTH); }
   else { fe(0, -.28, .27, .31, sk); fe(.08, -.36, .12, .12, sh(sk, .9)); fr(-.29, -.07, .58, .14, BRZ); fr(-.29, -.07, .58, .035, '#e0b552'); }
   if (f.wounds) for (const [wx2, wy2] of f.wounds.slice(-7)) limb(wx2, wy2, wx2 + .1, wy2 + .09, '#9a1414', .05);   // heridas
   if (g === 'ret') poly([-.02, -.48, .1, -1.02, .34, -1.0, .22, -.44], MET);   // galerus en el hombro
   const sx = .02, sy = -.48;
   // brazo armado (manica) + arma, por detrás de la cabeza si está en alto
   const L = .44 + .22 * ext, wx = sx + Math.cos(wa) * L, wy = sy + Math.sin(wa) * L;
-  const wk = g === 'eq' ? (f.mounted ? 'lance' : 'mur') : g;
+  const wk = f.g === 'sla' ? 'mur' : g === 'eq' ? (f.mounted ? 'lance' : 'mur') : g;
   const armDraw = () => {
     limb(sx, sy, wx, wy, g === 'eq' || g === 'ret' || g === 'ven' ? sk : '#e6dfcc', .17);
     if (g !== 'eq' && g !== 'ret' && g !== 'ven') { ctx.setLineDash([.07, .05]); limb(sx, sy, wx, wy, '#b8ae95', .17); ctx.setLineDash([]); }

@@ -16,10 +16,12 @@ addP(COL.cx - 8, COL.cx + 8, COL.cy + COL.b + .8, 14, () => {
   dkText('ENTRADA DE HONOR', cx, y0 + 1.7, .8, 'rgba(255,240,200,.98)');
 });
 const WORLD = snapshot('world', { mapRect: [0, 0, W, H] });
+clearAll(); buildLudus();
+const LUDUS = snapshot('ludus', { hit: ludusHit, ground: ludusGround, bg: '#2a241c', mapRect: [LC.x - 62, LC.y - 52, 124, 104], place: 'Ludus Magnus — escuela de gladiadores' });
 clearAll(); buildColosseumInterior();
 const INSIDE = snapshot('coliseo', { hit: interiorHit, ground: colosseumInteriorGround, bg: '#2a241c', mapRect: [AC.x - AOX - 4, AC.y - AOY - 4, 2 * AOX + 8, 2 * AOY + 8], place: 'Dentro del Anfiteatro Flavio' });
 useScene(WORLD);
-$('bexit').onclick = e => { e.stopPropagation(); if (SCN === INSIDE) goScene(WORLD, COL.cx, COL.cy + COL.b + 4, 0); };
+$('bexit').onclick = e => { e.stopPropagation(); if (SCN === INSIDE) goScene(WORLD, COL.cx, COL.cy + COL.b + 4, 0); else if (SCN === LUDUS) goScene(WORLD, 773, 342, 0); };
 $('bsnd').onclick = e => { e.stopPropagation(); $('bsnd').textContent = SFX.toggle() ? '🔊' : '🔇'; };
 $('bwatch').onclick = e => { e.stopPropagation(); Q.watch = true; };
 let _cb = '';
@@ -41,7 +43,11 @@ function miniBase(s) {
     b.lineJoin = 'round'; for (const r of s.ROADS) { b.strokeStyle = '#4a4a50'; b.lineWidth = Math.max(r.w, 5); b.beginPath(); r.pts.forEach((p, i) => i ? b.lineTo(p[0], p[1]) : b.moveTo(p[0], p[1])); b.stroke(); }
     for (const g of s.GD) if (g.x1 - g.x0 > 40) { b.fillStyle = '#d9cfae'; b.fillRect(g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0); }
     b.fillStyle = '#c0613a'; for (const q of s.SOL) { if (q.t === 0) { if (q.w > 4 || q.h > 4) b.fillRect(q.x, q.y, q.w, q.h); } else { b.beginPath(); b.ellipse(q.cx, q.cy, q.rx, q.ry, 0, 0, TAU); b.fill(); } }
-    b.fillStyle = '#ffd400'; b.fillRect(GATE.x - 4, GATE.y, 14, 12);
+    b.fillStyle = '#ffd400'; b.fillRect(GATE.x - 4, GATE.y, 14, 12); b.fillRect(765, 326, 16, 10);
+  } else if (s === LUDUS) {
+    b.fillStyle = '#2a241c'; b.fillRect(mx, my, mw, mh); b.fillStyle = '#b9b09c'; b.fillRect(LC.x - 60, LC.y - 50, 120, 100); b.fillStyle = '#c4a878'; b.fillRect(LC.x - 60, LC.y - 50, 120, 4); b.fillRect(LC.x - 60, LC.y - 46, 4, 77); b.fillRect(LC.x + 56, LC.y - 46, 4, 77);
+    for (const [rx, ry, c] of [[38.5, 29.5, '#d6cba9'], [31.8, 23.3, '#ece6d8'], [31, 22.5, '#e3cb92']]) { b.fillStyle = c; b.beginPath(); b.ellipse(LC.x, LC.y + LU.ac, rx, ry, 0, 0, TAU); b.fill(); }
+    for (const q of LROOMS) { b.fillStyle = '#d8c8a0'; b.fillRect(LC.x + q[0], LC.y + q[1], q[2] - q[0], q[3] - q[1]); }
   } else {
     b.fillStyle = '#2a241c'; b.fillRect(mx, my, mw, mh);
     for (const [t, c] of [[0, '#bfb393'], [3, '#8a6440'], [10, '#d6cba9'], [44, '#ece6d8'], [52.5, '#e3cb92']]) { const [rx, ry] = ring(t); b.fillStyle = c; b.beginPath(); b.ellipse(AC.x, AC.y, rx, ry, 0, 0, TAU); b.fill(); }
@@ -49,7 +55,7 @@ function miniBase(s) {
   }
   return c;
 }
-WORLD.mini = miniBase(WORLD); INSIDE.mini = miniBase(INSIDE);
+WORLD.mini = miniBase(WORLD); INSIDE.mini = miniBase(INSIDE); LUDUS.mini = miniBase(LUDUS);
 function drawMini() {
   const [mx, my, mw, mh] = SCN.mapRect, sx = 320 / mw, sy = 214 / mh, hw = VW / (8 * cam.z), hh = VH / (8 * cam.z);
   mctx.drawImage(SCN.mini, 0, 0);
@@ -68,7 +74,7 @@ window.onKey = c => { if (c === 'KeyE' || c === 'Space' || c === 'Enter') intera
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; TM += dt;
   let ax = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, ay = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
-  const cbs = SCN === INSIDE ? (FIGHT && !Q.watch ? 'w' : 'e') : ''; if (cbs !== _cb) { _cb = cbs; $('cbar').style.display = cbs ? 'flex' : 'none'; $('bwatch').style.display = cbs === 'w' ? 'block' : 'none'; }
+  const cbs = SCN === INSIDE ? (FIGHT && !Q.watch ? 'w' : 'e') : SCN === LUDUS ? 'e' : ''; if (cbs !== _cb) { _cb = cbs; $('cbar').style.display = cbs ? 'flex' : 'none'; $('bwatch').style.display = cbs === 'w' ? 'block' : 'none'; }
   const run = keys.ShiftLeft || keys.ShiftRight || joy.run, l = Math.hypot(ax, ay);
   if (l > .3 && FIGHT) Q.watch = false;
   if (l > .1 && !busy && !D.open) { if (l > 1) { ax /= l; ay /= l; } const sp = run ? 18 : 10.2, mx = ax * sp * dt, my = ay * sp * dt;
@@ -77,6 +83,11 @@ function frame(now) {
   // puertas entre escenas
   if (SCN === WORLD && player.x > GATE.x && player.x < GATE.x + GATE.w && player.y > GATE.y && player.y < GATE.y + GATE.h && ay < -.3) { goScene(INSIDE, AC.x, AC.y + AOY - 2, 3); toast('Anfiteatro Flavio · Lanista (oeste) o cuestor (palco) para organizar combates');}
   if (SCN === INSIDE && player.y > AC.y + AOY + .5) goScene(WORLD, COL.cx, COL.cy + COL.b + 4, 0);
+  if (SCN === WORLD && player.x > 768 && player.x < 778 && player.y > 322 && player.y < 337 && ay < -.3) { goScene(LUDUS, LC.x, LC.y + 49, 3); toast('Ludus Magnus · habla con el lanista, el centurión o el doctor'); }
+  if (SCN === LUDUS && player.y > LC.y + 50.6) goScene(WORLD, 773, 342, 0);
+  if (SCN === LUDUS && player.x < LC.x - 59 && !busy) goScene(INSIDE, AC.x + AOX - 9, AC.y, 1);
+  if (SCN === INSIDE && player.x > AC.x + AOX - 6 && Math.abs(player.y - AC.y) < 2.6 && !busy) goScene(LUDUS, LC.x - 57, LC.y, 2);
+  ludusUpdate(dt);
   fightUpdate(dt);
   const tk = !D.open && nearestTalker(); const ab = $('act'); if (tk) { if (ab.style.display !== 'block') ab.style.display = 'block'; ab.textContent = 'Hablar'; } else if (ab.style.display !== 'none') ab.style.display = 'none';
   const cf = camFocus() || [player.x, player.y]; cam.x += (cf[0] - cam.x) * Math.min(1, dt * 4); cam.y += (cf[1] - cam.y) * Math.min(1, dt * 4);

@@ -124,12 +124,6 @@ function buildPeople() {
   // Coliseo: multitud entrando y gladiadores en la arena
   for (let i = 0; i < 30; i++) wander(rpick([L.plebe, L.citizen, L.matron, L.child])(), [506, 286, 220, 60], { speed: rr(1.5, 2.6) });
   for (let i = 0; i < 8; i++) routeNpc(L.citizen(), [[540, 224], [600, 345], [640, 345]], { speed: 2.4 });
-  const cx = 626, cy = 262 + 13 - 0;
-  const fights = [[-12, -3, 'mur', 'thr'], [10, 4, 'ret', 'mur']];
-  for (const [dx, dy, a, b] of fights) { spawn(L.gladiator(a), cx + dx - 2.2, cy + dy, { face: 2, act: 'swing' }); spawn(L.gladiator(b), cx + dx + 2.2, cy + dy, { face: 1, act: 'swing' }); }
-  // Ludus Magnus: entrenamiento
-  for (let i = 0; i < 6; i++) spawn(L.gladiator(rpick(['mur', 'thr', 'ret'])), 750 + (i % 3) * 18 + rr(-2, 2), 296 + (i / 3 | 0) * 18, { face: i % 2 ? 1 : 2, act: 'swing' });
-  for (let i = 0; i < 5; i++) routeNpc(L.gladiator(rpick(['mur', 'thr', 'ret'])), [[742, 300], [560, 300], [530, 224]], { speed: 2.6 });
   // Palatino
   for (let i = 0; i < 8; i++) wander(rpick([L.citizen, L.slave, L.matron])(), [170, 412, 290, 16], { speed: 1.5 });
   for (let i = 0; i < 6; i++) spawn(L.citizen(), 398 + (i % 3) * 3, 384 + (i / 3 | 0) * 3, { face: 0 });
