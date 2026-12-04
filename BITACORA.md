@@ -2,7 +2,7 @@
 
 Juego HTML5 canvas, vista cenital cartoon, móvil primero. Unidades: metros. Abrir `index.html`.
 Artefacto: slug `37d72d46-befe-4aac-8410-309dd99bee23` · https://claude.ai/artifact/7twDcB8s8R37jTXf2s6zzn
-Última versión publicada: `1796353986-3735` (usar como base_version).
+Última versión publicada: `1796354516-b3b4` (usar como base_version).
 Rama: `ccr-c0326a7f-egurjg`. Publicar: index.html + js/*.js con publish_files.
 
 ## SECCIONES (dónde está cada cosa)
@@ -58,3 +58,4 @@ Coordenadas clave: Coliseo mundo cx 626, cy 275 (entrada de honor y≈340). Inte
 - 2026-12-04 · Gladiadores con estilo chibi (cabeza grande, cara visible tras la rejilla); nuevos espectáculos: catervarii, equites (desmontan), venatio con fieras que suben del hipogeo. FIGHT ahora es {type,U[]}.
 - 2026-12-04 · Bug: el asiento del palco estaba dentro de un sólido (no podías moverte); ahora (AC.x-2, AC.y+29.5). En grupo, el que se rinde se retira al muro. Más detalle: cámara lenta (F.slow), cansancio, heridas, desarmes, pañuelos (Q.wave); fieras: rugido, zarpazo, abrazo del oso (modes hug/held), lanzas clavadas (noSpear), tambaleo al morir (stagger), rastro de sangre.
 - 2026-12-04 · Sonido sintetizado (sound.js, botón 🔊), combates hasta caer (eliminados appeal/ask/resolve), oso rehecho (drawBear: joroba, garras, se alza ~2,7 m).
+- 2026-12-04 · Spawn del jugador movido frente a la entrada de honor del Coliseo (626,356). Idea pendiente: reclutar esclavos y entrenarlos en el Ludus Magnus (aún no construida).

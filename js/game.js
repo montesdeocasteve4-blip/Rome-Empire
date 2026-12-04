@@ -27,7 +27,7 @@ let _cb = '';
 const cvPlace = $('pname');
 let last = performance.now(), lastZone = '', busy = false;
 cam.z = innerHeight < 800 ? 2 : 2.4;
-const player = { x: 214, y: 238, face: 0, ph: 0, mv: 0, o: { ...L.base(), k: 'toga', hat: 'wreath', c: '#f1ead6', trim: '#7b2a8a' } };
+const player = { x: 626, y: 356, face: 3, ph: 0, mv: 0, o: { ...L.base(), k: 'toga', hat: 'wreath', c: '#f1ead6', trim: '#7b2a8a' } };
 cam.x = player.x; cam.y = player.y;
 
 // minimapa por escena (se dibuja una vez)
