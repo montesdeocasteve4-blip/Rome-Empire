@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;background:#1b1712;overflow:hidden;font-family:Ge
 #top>*{pointer-events:auto}
 #place{background:rgba(246,233,204,.94);border:2px solid #7a5a32;border-radius:12px;padding:6px 12px;max-width:62vw;box-shadow:0 3px 0 #7a5a32}
 #place b{display:block;font-size:16px}#place span{font-size:12px;opacity:.8}
-#tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#tools{position:fixed;right:8px;top:122px;display:flex;gap:6px}#mini{position:fixed;right:8px;top:8px;width:160px;height:107px;border:2px solid #7a5a32;border-radius:10px;box-shadow:0 3px 0 #7a5a32;background:#6a9a47}
 #tools .btn{padding:7px 10px;min-width:40px}
 #stick{position:fixed;left:18px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(246,233,204,.25);border:2px solid rgba(246,233,204,.55);display:none}
 #knob{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:rgba(246,233,204,.85);border:2px solid #7a5a32}
@@ -38,12 +38,13 @@ kbd{background:#fff7e0;border:1px solid #7a5a32;border-radius:5px;padding:1px 6p
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="top">
-  <div id="place"><b id="pname">Roma</b><span>Año 113 d.C. · Saturnales</span></div>
-  <div id="tools"><button class="btn" id="bzi">＋</button><button class="btn" id="bzo">－</button></div>
+  <div id="place"><b id="pname">Roma</b><span>Año 113 d.C. · WASD mover · Shift correr</span></div>
+  <canvas id="mini" width="320" height="214"></canvas>
+<div id="tools"><button class="btn" id="bzi">＋</button><button class="btn" id="bzo">－</button></div>
 </div>
 <div id="stick"><div id="knob"></div></div>
 <button class="btn" id="run">Correr</button>
-<button class="btn" id="run" style="display:none">.</button>
+<button class="btn" id="run">Correr</button>
 <script src="js/core.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/world.js"></script>
